@@ -26,7 +26,7 @@ Follow-up modeling project to the paper "Single-cell optogenetic perturbations r
 - Distances in units of σE unless stated. Published mapping: 0.6σE ≈ 150 µm and 2.4σE ≈ 600 µm, so σE ≈ 250 µm.
 
 ## Where things are
-- Paper: `~/Library/CloudStorage/Dropbox/projects/2poptostim/toSubmit/Revisions/` (MainText.pdf, Supplemental Information.pdf, LaTeX zip).
+- Paper: local copies in `papers/` (gitignored): MainText.pdf, Supplemental Information.pdf, and main-text LaTeX in `papers/latex/` (read the .tex for equations and text). Originals: `~/Library/CloudStorage/Dropbox/projects/2poptostim/toSubmit/Revisions/`.
 - Published model code: Zenodo, doi 10.5281/zenodo.23123963 vendored unmodified in `vendor/influence_mapping/` (MIT; see `vendor/README.md`).
 - Lab data (in Dropbox, not in this repo; data files and PDFs are gitignored): `~/Library/CloudStorage/Dropbox/projects/2poptostim/SummaryInfluenceData*.mat`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/infl_*rates*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/tuning_*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/data/ShareData_*.mat`; MATLAB analysis code in `~/Library/CloudStorage/Dropbox/projects/2poptostim/matlab/`.
 - Two-pair explorer (illustrative weights): `tools/two-pair-explorer.html`.

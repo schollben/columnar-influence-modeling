@@ -31,3 +31,6 @@ figures/*
 
 # Papers
 *.pdf
+
+# Local copies of paper files (not committed)
+papers/
