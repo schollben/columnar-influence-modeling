@@ -40,4 +40,4 @@ Build 2D models of ferret V1 in three stages (analytic rate, nonlinear rate with
 | G5 Experiments complete | 14 | Q1, Q2 suites with ground truth; Q3 at least single-cell | Prioritize Q1, Q2; Q3 spiking to follow-up |
 
 ## Open decisions (settle by G0)
-Who leads day to day; simulator (Brian2 + GeNN/Brian2CUDA vs NEST); E–I tuning selectivity κ free or data-constrained; Q3 scope (iso-orientation only vs retinotopy); GLM pipeline validation in Phase 5; paper split; which lab datasets are calibration targets.
+Who leads day to day; simulator (leaning Brian2CUDA on the lab GPU workstation, see decisions.md; confirm at G0); E–I tuning selectivity κ free or data-constrained; Q3 scope (iso-orientation only vs retinotopy); GLM pipeline validation in Phase 5; paper split; which lab datasets are calibration targets.
