@@ -19,7 +19,7 @@ Follow-up modeling project to the paper "Single-cell optogenetic perturbations r
 - Weights w_KL are from population L onto K (paper convention: wEI = I→E). Kernels are Gaussian, width set by the presynaptic population, normalized so the integral of W_KL equals w_KL.
 - Gains ρE, ρI are slopes of the transfer function at the operating point.
 - Influence = recurrent part of the linear steady-state response (paper SI Eq. 12).
-- Optogenetic input is a rate injection h: response (1 − GW)⁻¹GW·h, matching SI Eqs. 39, 67, 76. SI Eq. 34 instead puts input inside the gain; this is an open decision.
+- Optogenetic input: compute and report both conventions. Rate injection h: response (1 − GW)⁻¹GW·h (SI Eqs. 39, 67, 76). Input inside the gain (SI Eq. 34): (1 − GW)⁻¹GW·G·h. Off-target they differ by the target's gain ρ. Label every influence result with its convention.
 - Fourier convention: f̃(k) = ∫ exp(−i2πkx) f(x) dx.
 - τE = τI = 1 unless stated.
 - All new work is 2D; the published 1D model is the reference.
@@ -27,8 +27,8 @@ Follow-up modeling project to the paper "Single-cell optogenetic perturbations r
 
 ## Where things are
 - Paper: local copies in `papers/` (gitignored): MainText.pdf, Supplemental Information.pdf, and main-text LaTeX in `papers/latex/` (read the .tex for equations and text). Originals: `~/Library/CloudStorage/Dropbox/projects/2poptostim/toSubmit/Revisions/`.
-- Published model code: Zenodo, doi 10.5281/zenodo.23123963 vendored unmodified in `vendor/influence_mapping/` (MIT; see `vendor/README.md`).
-- Lab data (in Dropbox, not in this repo; data files and PDFs are gitignored): `~/Library/CloudStorage/Dropbox/projects/2poptostim/SummaryInfluenceData*.mat`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/infl_*rates*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/tuning_*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/data/ShareData_*.mat`; MATLAB analysis code in `~/Library/CloudStorage/Dropbox/projects/2poptostim/matlab/`.
+- Published model code: Zenodo, doi 10.5281/zenodo.23123963 vendored unmodified in `vendor/influence_mapping/` (MIT; see `vendor/README.md`). S1 reproduction: `notes/s1-reproduction-2026-12-04.md`. Environment: `env/requirements-py312.txt` (Python 3.12).
+- Lab data (not used: no data fitting, see `decisions.md`; in Dropbox, not in this repo; data files and PDFs are gitignored): `~/Library/CloudStorage/Dropbox/projects/2poptostim/SummaryInfluenceData*.mat`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/infl_*rates*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/tuning_*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/data/ShareData_*.mat`; MATLAB analysis code in `~/Library/CloudStorage/Dropbox/projects/2poptostim/matlab/`.
 - Two-pair explorer (illustrative weights): `tools/two-pair-explorer.html`.
 
 ## Layout

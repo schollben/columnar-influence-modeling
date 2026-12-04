@@ -26,7 +26,7 @@ Build 2D models of ferret V1 in three stages (analytic rate, nonlinear rate with
 | 2 Rate model with map | 3–7 | Map + tuning-dependent connectivity; three sources of modularity; SSN gains from fixed points; first ensemble experiments | Source of modularity, ensemble map v1, ρE(c), ρI(c) |
 | 3 Long-range connections | 5–8 | Patchy E→E and E→I kernel on a 5 mm sheet | Q3 predictions; does long-range coupling supply modularity in a CD circuit; retinotopy decision |
 | 4 Spiking build | 7–11 | EIF network, loose vs tight balance, calibration, measured gains | Calibrated network v1.0, gain table |
-| 5 In-silico experiments | 10–14 | Q1–Q3 suites with paired-noise ground truth; whole-I ISN test; optional GLM pipeline check | Figure set per question, predictions |
+| 5 In-silico experiments | 10–14 | Q1–Q3 suites with paired-noise ground truth; whole-I ISN test | Figure set per question, predictions |
 | 6 Synthesis | 13–16 | Papers and experimental proposals | Paper A (theory, after G2), Paper B (spiking), code release |
 
 ## Decision gates
@@ -40,4 +40,4 @@ Build 2D models of ferret V1 in three stages (analytic rate, nonlinear rate with
 | G5 Experiments complete | 14 | Q1, Q2 suites with ground truth; Q3 at least single-cell | Prioritize Q1, Q2; Q3 spiking to follow-up |
 
 ## Open decisions (settle by G0)
-Who leads day to day; simulator (leaning Brian2CUDA on the lab GPU workstation, see decisions.md; confirm at G0); E–I tuning selectivity κ free or data-constrained; Q3 scope (iso-orientation only vs retinotopy); GLM pipeline validation in Phase 5; paper split; which lab datasets are calibration targets.
+Who leads day to day; simulator (leaning Brian2CUDA on the lab GPU workstation, see decisions.md; confirm at G0); paper split. (Settled 2026-12-04, see `decisions.md`: input convention, κ, Q3 scope, no GLM, no data fitting.)

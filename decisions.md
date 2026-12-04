@@ -11,3 +11,26 @@
 | 2026-12-04 | Zenodo code vendored unmodified in `vendor/influence_mapping/` | MIT license; adapt copies in `src/` |
 | 2026-12-04 | Compute: Phases 1–3 (rate models) on the lab Linux machines; Phase 4+ (spiking) on Ben's lab workstation (high CPU/RAM, 2 coupled GPUs, 48 GB VRAM), planned with Brian2CUDA on one GPU (~10⁶ neurons, ~10⁹ synapses); Alpine only as fallback | Rate models are cheap with FFT kernels; 48 GB holds ~10⁹ synapses at 10–20 B each, the scale the plan expects |
 | 2026-12-04 | Workflow: clone the repo on the workstation; threads push code; runs happen there by hand or via a Remote Control session; raw results stay gitignored, summaries are committed | Keeps heavy outputs off GitHub while results stay reproducible from committed code |
+| 2026-12-04 | Reference parameters = the published code's (Zenodo `Model/model_params.py`, `demos/helpers.py`), below | S1 reproduced Fig. 4 and 5 from them; see `notes/s1-reproduction-2026-12-04.md` |
+| 2026-12-04 | Environment: Python 3.12, `env/requirements-py312.txt` (release pins, except statsmodels 0.15.0) | statsmodels 0.14.4 does not import with scipy 1.17.1 |
+| 2026-12-04 | Optogenetic input: carry both conventions and report both (rate injection (1 − GW)⁻¹GW·h, SI Eqs. 39/67/76; input inside gain (1 − GW)⁻¹GW·G·h, SI Eq. 34) | Ben's choice; the published code mixes them (Fig. 4g vs 4i–j, Fig. 5), so every influence result shows where the choice matters |
+| 2026-12-04 | E–I tuning selectivity κ: drawn from a distribution we define (shape and range to be set), not free and not fit to lab data | Ben; predictions reported over that distribution |
+| 2026-12-04 | Q3: iso-orientation patchy long-range E→E/E→I only; ignore retinotopy unless it proves unavoidable | Ben; keeps Q3 focused on orientation-specific coupling |
+| 2026-12-04 | No data fitting. Lab data not used; values from Gordon Smith's papers only set plausible parameter ranges (e.g. modular wavelength, patch spacing) | Ben; goal is theoretical predictions and model exploration |
+| 2026-12-04 | No GLM pipeline validation; project goal is theoretical predictions and model exploration, not fitting to the experimental pipeline | Ben; future ensemble experiments will not use the GLM |
+
+## Published parameters (1D ring, from the code)
+All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
+
+| Use | wEE | wEI (I→E) | wIE (E→I) | wII | Gains |
+| --- | --- | --- | --- | --- | --- |
+| Fig. 4b LELI (`eg_mh`) | 2.49 | 2.39 | 2.39 | 2.5 | ρE = ρI = 1 |
+| Fig. 4c CD suppressive (`eg_cross_pop`) | 1.1 | 2.89 | 2.89 | 2.5 | ρE = ρI = 1 |
+| Fig. 4d, 4e scan | 0.1–2.6, step 0.1 | √(wEI·wIE) 0.1–3.1, step 0.1, wEI = wIE | | 2.5 | 1 |
+| Fig. 4g | as 4c | | | | ρ ∈ {0.3, 0.5, …, 1.5}, input inside gain |
+| Fig. 4i | as 4c | | | | low (0.23, 0.32), high (0.43, 1.88), rate injection |
+| Fig. 4j | as 4c | | | | ρE 0.01–2 (20), ρI 0.01–2.5 (25) |
+| Fig. 4k, 4l (2-pair) | as 4c | | | | γE = 0.012, γI = 0.14 (weak); 1, 1 (strong); 4l points (0.2, 0.2), (0.2, 0.5) |
+| Fig. 5f–h (I-stim) | as 4b / 4c; 5h scan step 0.05 | | | | ρ = 0.6, 1.2, rate injection |
+
+Analysis windows: average influence within 2.4σE (24 units), local within 0.6σE (6 units).
