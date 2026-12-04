@@ -1,0 +1,33 @@
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# MATLAB
+*.asv
+*.mex*
+slprj/
+
+# Data and outputs
+*.mat
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pkl
+data/
+outputs/
+figures/*
+!figures/.gitkeep
+
+# Papers
+*.pdf

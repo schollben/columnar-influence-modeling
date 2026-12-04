@@ -1,0 +1,9 @@
+# Decisions
+
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 2026-12-04 | Project lives in Dropbox beside the paper (`2poptostim/modeling/`) | Ben's choice; keeps data and paper close |
+| 2026-12-04 | All new work is 2D; the published 1D model stays as reference | Map, long-range connections and modular activity need 2D; isotropic spectra are the same as 1D |
+| 2026-12-04 | No 1D spiking model | Ben dropped it; 2D rate models come first, spiking later |
+| 2026-12-04 | Order: analytic, then rate with map, then spiking, each behind a gate | Answer each question at the lowest cost first |
+| 2026-12-04 | Explorer keeps illustrative weights (wEE 1, wEI = wIE 3, wII 2.5, σI/σE 1.5) | Ben: keep as is; the page says they are not fitted values |

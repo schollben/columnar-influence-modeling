@@ -1,0 +1,35 @@
+# Columnar influence modeling
+
+Follow-up modeling project to the paper "Single-cell optogenetic perturbations reveal stimulus-dependent network interactions" (Scholl lab with the Kaschube group). Overview of phases and decision gates: `plan.md`. Full plan: the doc "Columnar Influence Modeling: Project Plan", https://claude.ai/artifact/WArjsRNpf73bs7p4YA8Nof (the doc wins if they differ).
+
+## Questions
+- Q1. Can Cross-Dominance (CD) coexist with column-scale modular activity?
+- Q2. What happens with ensemble stimulation within one column vs distributed across the orientation map?
+- Q3. What changes with an orientation map plus long-range horizontal connections?
+
+## How to work here
+- Start every session by reading `status.md` (where things stand, next task) and `decisions.md`; `plan.md` has the phases and gates.
+- Take one task per session. End by updating `status.md` (done, next, blockers) and logging any choice in `decisions.md` with its reason.
+- Cheap before expensive: analytic, then rate models, then spiking. Do not start a phase before its gate passes.
+- Every figure is reproduced by a script or notebook in this folder; save it to `figures/` named after that script.
+- Citations go in `lit/` only once checked against the source; mark anything unverified.
+- Background on the published model and its known issues: `notes/model-review-2026-12-04.md`.
+
+## Conventions
+- Weights w_KL are from population L onto K (paper convention: wEI = I→E). Kernels are Gaussian, width set by the presynaptic population, normalized so the integral of W_KL equals w_KL.
+- Gains ρE, ρI are slopes of the transfer function at the operating point.
+- Influence = recurrent part of the linear steady-state response (paper SI Eq. 12).
+- Optogenetic input is a rate injection h: response (1 − GW)⁻¹GW·h, matching SI Eqs. 39, 67, 76. SI Eq. 34 instead puts input inside the gain; this is an open decision.
+- Fourier convention: f̃(k) = ∫ exp(−i2πkx) f(x) dx.
+- τE = τI = 1 unless stated.
+- All new work is 2D; the published 1D model is the reference.
+- Distances in units of σE unless stated. Published mapping: 0.6σE ≈ 150 µm and 2.4σE ≈ 600 µm, so σE ≈ 250 µm.
+
+## Where things are
+- Paper: `~/Library/CloudStorage/Dropbox/projects/2poptostim/toSubmit/Revisions/` (MainText.pdf, Supplemental Information.pdf, LaTeX zip).
+- Published model code: Zenodo, doi 10.5281/zenodo.23123963 vendored unmodified in `vendor/influence_mapping/` (MIT; see `vendor/README.md`).
+- Lab data (in Dropbox, not in this repo; data files and PDFs are gitignored): `~/Library/CloudStorage/Dropbox/projects/2poptostim/SummaryInfluenceData*.mat`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/infl_*rates*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/tuning_*.h5`, `~/Library/CloudStorage/Dropbox/projects/2poptostim/data/ShareData_*.mat`; MATLAB analysis code in `~/Library/CloudStorage/Dropbox/projects/2poptostim/matlab/`.
+- Two-pair explorer (illustrative weights): `tools/two-pair-explorer.html`.
+
+## Layout
+`src/` code · `notebooks/` exploration · `figures/` outputs · `lit/` verified bibliography · `notes/` reviews and working notes · `tools/` standalone pages · `vendor/` third-party code, unmodified

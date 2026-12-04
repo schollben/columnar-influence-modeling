@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Pair Influence Explorer</title>
+<style>
+/* VOICE work: a talk figure for a neuroscience audience, clinical and exact
+   IDEA a scientific plate: circuit drawing with leader labels beside its phase diagrams
+   PICTURE the 2-pair E-I circuit, live, plus the gain-space map with switch line and ISN zone
+   COLOUR white ground, ink, carmine = excitation/facilitation, prussian = inhibition/suppression
+   TYPE system book serif (Charter/Iowan/Georgia) so the file works offline, display size for title and readout
+   LAYOUT circuit + readout left, maps right; sliders band below; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#6b7280,#9aa1ad);--rule:light-dark(#d9dce2,#2a2f38);--pos:light-dark(#c1121f,#ff5c66);--neg:light-dark(#0b4f8a,#5aa7ff);--panel:light-dark(#f6f7f9,#151a21);--hatch:light-dark(#b8bdc6,#3a404b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Charter,"Bitstream Charter","Iowan Old Style","Palatino Linotype",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(18px,2.4vw,32px) max(3vw,16px)}
+.wrap{max-width:1480px;margin:0 auto}
+h1{font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,2vw,32px);padding-top:0}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.big{font-size:clamp(24px,2.6vw,36px);font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.big b{font-weight:700}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap}
+.chip.p{border-color:var(--pos);color:var(--pos)}.chip.n{border-color:var(--neg);color:var(--neg)}.chip.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.circ{width:100%;height:auto;display:block;max-height:460px}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 0}
+h2{font-size:18px;margin:18px 0 8px;font-weight:600}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:14px}
+.trk{position:relative;height:16px;background:linear-gradient(var(--rule),var(--rule)) 50% 0/1px 100% no-repeat}
+.bar{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.tot{border-top:1px solid var(--rule);padding-top:6px;font-weight:600}
+.ineq{font-size:15px;margin:12px 0 0;line-height:1.6}
+.ineq span{white-space:nowrap}
+.fig{position:relative;min-height:340px}
+.fig>canvas{position:absolute}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.fig.sm{min-height:250px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ft{font-size:15px;font-weight:600;margin:0 0 2px}
+.fs{font-size:13px;color:var(--mute);margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:6px 0 0;align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.cb{width:120px;height:10px;background:linear-gradient(90deg,var(--neg),var(--bg),var(--pos));border:1px solid var(--rule)}
+.sw{width:18px;height:12px;border:1px solid var(--rule)}
+svg text{font-family:Charter,"Bitstream Charter","Iowan Old Style","Palatino Linotype",Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.qs h2{font-size:clamp(22px,2.2vw,30px);margin:0 0 6px;line-height:1.15}
+.qs .lead{margin:0 0 16px;max-width:90ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:15px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:18px;line-height:1.2}
+.card .q{margin:0;color:var(--mute)}
+.card .eq{margin:0;line-height:1.7}
+.card table{border-collapse:collapse;font-size:14px;width:100%}
+.card td{padding:3px 6px 3px 0;border-top:1px solid var(--rule);vertical-align:top}
+.card td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .v{margin-top:auto;font-weight:600;padding-top:6px;border-top:2px solid var(--ink)}
+.card.cd{border-top:4px solid var(--neg)}.card.isn{border-top:4px solid var(--ink)}.card.stb{border-top:4px solid var(--hatch)}
+.ctl{background:var(--panel);border-top:1px solid var(--rule)}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 28px}
+.sl label{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 32px;font-size:15px}
+.note p{margin:0}
+.small{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.6em}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>How two E–I pairs switch from amplification to suppression</h1>
+  <p class="sub">Stimulate E1 and read out its partner E2. Raising inhibitory gain ρ<sub>I</sub> lets the E→I→E loop overpower direct excitation. ISN status is set separately by ρ<sub>E</sub>.</p>
+  <div class="presets" id="presets"></div>
+</div></header>
+
+<main class="band main wrap">
+  <section>
+    <div class="read"><div class="big" id="head"></div><div class="val" id="psi"></div></div>
+    <div class="chips" id="chips"></div>
+    <svg class="circ" id="circ" viewBox="0 0 640 450" role="img" aria-label="Circuit of two excitatory-inhibitory pairs"></svg>
+    <p class="cap">Line width = effective weight (gain × strength × coupling). Red arrows excite, blue dots inhibit; projections back onto pair 1 are faded. Node tint = steady-state response.</p>
+    <h2>What drives E2</h2>
+    <div class="rows" id="rows"></div>
+  </section>
+  <section>
+    <p class="ft">Gain space: switch line and ISN zone</p>
+    <p class="fs">Influence on E2 across gains at the current weights. Solid line: sign switch, set by ρ<sub>I</sub>. Dashed line: ISN boundary, set by ρ<sub>E</sub>. Click or drag to set the gains.</p>
+    <div class="fig" id="fg"><canvas></canvas><svg></svg></div>
+    <div class="legend"><span><i class="cb"></i>suppression · 0 · facilitation</span><span><i class="sw" style="border:0;border-top:2px solid var(--ink);height:0"></i>switch (ψ = 0)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,transparent 0 3px,var(--ink) 3px 4px);opacity:.5"></i>ISN</span><span><i class="sw" style="background:var(--hatch)"></i>unstable</span></div>
+    <div class="pair" style="margin-top:18px">
+      <div><p class="ft">Weight space</p><p class="fs">w<sub>EE</sub> vs w<sub>EI</sub>·w<sub>IE</sub> at current gains</p><div class="fig sm" id="fw"><canvas></canvas><svg></svg></div></div>
+      <div><p class="ft">Functional coupling</p><p class="fs">Influence vs γ<sub>E</sub>; dashed = low/high-gain presets</p><div class="fig sm" id="fc"><svg></svg></div></div>
+    </div>
+  </section>
+</main>
+
+<section class="band qs"><div class="wrap">
+  <h2>Suppression and ISN are separate questions</h2>
+  <p class="lead">Whether stimulating E1 suppresses E2 asks if the E→I→E loop outweighs direct E→E excitation; for strongly coupled pairs that depends only on ρ<sub>I</sub>. Whether the network is inhibition-stabilized asks if excitation on its own would run away; that depends only on ρ<sub>E</sub>. So the switch line is horizontal, the ISN line vertical, and all four combinations exist. Both questions presuppose a stable steady state.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band ctl"><div class="wrap">
+  <div class="sl" id="sl"></div>
+</div></section>
+
+<section class="band"><div class="wrap note">
+  <p><b>Model.</b> Two E–I pairs, linear steady state <i>r</i> = (1 − <i>W</i>)<sup>−1</sup><i>h</i>, with <i>h</i> a unit rate injection into E1 (τ<sub>E</sub> = τ<sub>I</sub>). Each weight is ρ<sub>post</sub>·a<sub>pre</sub>·w, with a<sub>L</sub> = 1/(√(2π)σ<sub>L</sub>), σ<sub>E</sub> = 1. Cross-pair weights from E are scaled by γ<sub>E</sub>, and those from I by γ<sub>I</sub> = γ<sub>E</sub><sup>σ<sub>E</sub>²/σ<sub>I</sub>²</sup>.</p>
+  <p><b>Two patterns.</b> The 4-unit network splits into a “together” pattern (both pairs move alike; weights × (1 + γ)) and an “opposite” pattern (weights × (1 − γ)). Each is a 2×2 E–I system, so stability, ISN and the paradoxical effect are checked for each; the together pattern is always the more excitable one.</p>
+  <p><b>Full network.</b> In the spatial model the same logic holds per spatial frequency k. ISN: ρ<sub>E</sub>w<sub>EE</sub> &gt; 1 (the k = 0 mode is the most excitable). Net suppression: w<sub>EE</sub>(w<sub>II</sub> + 1/ρ<sub>I</sub>) &lt; w<sub>EI</sub>w<sub>IE</sub>. Stability needs det &gt; 0 and tr &lt; 0 at every k. The factors a<sub>L</sub> and 2 here come from the reduced model.</p>
+</div><div class="wrap"><p class="small">Weights are illustrative, chosen so the switch falls at ρ<sub>I</sub> ≈ 0.29 to match the gains in Fig. 4l. They are not the paper's fitted values.</p></div></section>
+
+<script>
+{
+const DEF={wEE:1,wEI:3,wIE:3,wII:2.5,gE:1,ratio:1.5,rE:0.2,rI:0.2};
+const P={...DEF};
+const SL=[['rE','Excitatory gain ρ<sub>E</sub>',0,2,.01],['rI','Inhibitory gain ρ<sub>I</sub>',0,1.5,.01],['gE','Functional coupling γ<sub>E</sub>',0,1,.002],['ratio','σ<sub>I</sub> / σ<sub>E</sub>',.75,2.5,.05],['wEE','E → E  w<sub>EE</sub>',0,8,.05],['wEI','I → E  w<sub>EI</sub>',0,6,.05],['wIE','E → I  w<sub>IE</sub>',0,6,.05],['wII','I → I  w<sub>II</sub>',0,6,.05]];
+const PRE=[['Low contrast',{rE:.2,rI:.2}],['High contrast',{rE:.2,rI:.5}],['Weakly coupled',{rE:.2,rI:.5,gE:.012}],['ISN, suppressive',{rE:1.5,rI:.8}],['ISN, facilitating',{rE:1.5,rI:.15}],['Within-dominant',{wEE:3,wEI:1.5,wIE:1.5,rE:.2,rI:.5}]];
+const LO={rE:.2,rI:.2},HI={rE:.2,rI:.5};
+const S2=Math.sqrt(2*Math.PI);
+const $=id=>document.getElementById(id);
+const fmt=v=>!isFinite(v)?'—':(Math.abs(v)<.001&&v!==0?v.toExponential(1):(+v.toPrecision(3)).toString()).replace('-','−');
+
+function solve(p){
+  const aE=1/S2,aI=1/(S2*p.ratio),gI=p.gE>0?Math.pow(p.gE,1/(p.ratio*p.ratio)):0;
+  const A=p.rE*aE*p.wEE,B=p.rE*aI*p.wEI,C=p.rI*aE*p.wIE,D=p.rI*aI*p.wII;
+  let st=true;const m={};
+  for(const s of [1,-1]){
+    const a=(1+s*p.gE)*A,b=(1+s*gI)*B,c=(1+s*p.gE)*C,d=(1+s*gI)*D,det=(1-a)*(1+d)+b*c;
+    if(!(det>0&&a-d-2<0))st=false;
+    const tr=a-d-2,dc=tr*tr/4-det;
+    m[s]={e:.5*(1+d)/det,i:.5*c/det,det,tr,re:tr/2,im:dc<0?Math.sqrt(-dc):0,l1:dc<0?tr/2:tr/2+Math.sqrt(dc),l2:dc<0?tr/2:tr/2-Math.sqrt(dc),lam:a,par:(1-a)/det};
+  }
+  const rE1=m[1].e+m[-1].e,rE2=m[1].e-m[-1].e,rI1=m[1].i+m[-1].i,rI2=m[1].i-m[-1].i;
+  return{m,aE,aI,gI,A,B,C,D,st,isn:A*(1+p.gE)>1,rE1,rE2,rI1,rI2,psi:st?rE2:NaN,
+    dr:[A*p.gE*rE1,A*rE2,-B*gI*rI1,-B*rI2]};
+}
+function psiAt(p){const s=solve(p);return s.psi}
+
+function probe(v){const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number);e.remove();return c}
+const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+
+/* presets + sliders */
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('')+'<button data-i="r">Reset</button>';
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;Object.assign(P,DEF,i==='r'?{}:PRE[+i][1]);syncSl();update();[...$('presets').children].forEach(x=>x.classList.toggle('on',x===b&&i!=='r'))});
+$('sl').innerHTML=SL.map(([k,l,a,b,s])=>`<div><label for="s-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
+SL.forEach(([k])=>$('s-'+k).addEventListener('input',e=>{P[k]=+e.target.value;[...$('presets').children].forEach(x=>x.classList.remove('on'));update()}));
+function syncSl(){SL.forEach(([k])=>{$('s-'+k).value=P[k]})}
+
+/* circuit */
+function circuit(s){
+  const pos=probe('--pos'),neg=probe('--neg'),bg=probe('--bg');
+  const N={E1:[150,135],E2:[490,135],I1:[150,325],I2:[490,325]},R=40;
+  const resp={E1:s.rE1,E2:s.rE2,I1:s.rI1,I2:s.rI2};
+  const sc=Math.max(1e-9,Math.abs(s.rE2),Math.abs(s.rI1),Math.abs(s.rI2));
+  const tint=v=>{if(!s.st)return'var(--hatch)';const t=Math.max(-1,Math.min(1,v/sc));return`rgb(${mix(bg,t<0?neg:pos,Math.abs(t)*.55).map(Math.round)})`};
+  const g=P.gE,gI=s.gI,E=[['E1','E2',g*s.A,1,1],['E2','E1',g*s.A,1,0],['E1','I1',s.C,1,1],['I1','E1',s.B,0,0],['E2','I2',s.C,1,1],['I2','E2',s.B,0,1],['E1','I2',g*s.C,1,1],['I2','E1',gI*s.B,0,0],['E2','I1',g*s.C,1,0],['I1','E2',gI*s.B,0,1],['I1','I2',gI*s.D,0,1],['I2','I1',gI*s.D,0,0]];
+  const wd=e=>Math.min(16,.6+e*18);
+  let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--pos)"/></marker></defs>';
+  h+=`<rect x="40" y="40" width="220" height="380" rx="14" fill="none" stroke="var(--rule)" stroke-dasharray="5 5"/><rect x="380" y="40" width="220" height="380" rx="14" fill="none" stroke="var(--rule)" stroke-dasharray="5 5"/>`;
+  h+=`<text x="50" y="62" font-size="15" fill="var(--mute)" style="fill:var(--mute)">Pair 1</text><text x="590" y="62" font-size="15" text-anchor="end" style="fill:var(--mute)">Pair 2</text>`;
+  h+=`<text x="320" y="434" font-size="15" text-anchor="middle">γ<tspan font-size="11" dy="4">E</tspan><tspan dy="-4"> = ${fmt(P.gE)},  γ</tspan><tspan font-size="11" dy="4">I</tspan><tspan dy="-4"> = ${fmt(gI)}</tspan></text>`;
+  for(const [f,t,e,ex,fw] of E){
+    if(e<=1e-6)continue;
+    const [x1,y1]=N[f],[x2,y2]=N[t],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ox=-uy*10,oy=ux*10,w=wd(e);
+    const ax=x1+ux*(R+4)+ox,ay=y1+uy*(R+4)+oy,bx=x2-ux*(R+(ex?6+w*0.4:6+w*.3))+ox,by=y2-uy*(R+(ex?6+w*0.4:6+w*.3))+oy;
+    const col=ex?'var(--pos)':'var(--neg)',op=fw?1:.28;
+    h+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${ex?'marker-end="url(#ah)"':''}/>`;
+    if(!ex)h+=`<circle cx="${bx+ux*(2+w*.3)}" cy="${by+uy*(2+w*.3)}" r="${3+w*.45}" fill="${col}" opacity="${op}"/>`;
+  }
+  for(const k of ['E1','E2','I1','I2']){
+    const [x,y]=N[k],ex=k[0]==='E',e=ex?s.A:s.D,w=wd(e),dir=ex?-1:1;
+    if(e>1e-6){const y0=y+dir*(R-2);h+=`<path d="M${x-16} ${y0}C${x-46} ${y0+dir*62} ${x+46} ${y0+dir*62} ${x+16} ${y0+dir*6}" fill="none" stroke="${ex?'var(--pos)':'var(--neg)'}" stroke-width="${w}" stroke-linecap="round" ${ex?'marker-end="url(#ah)"':''} opacity="${k==='E1'||k==='I1'||k==='E2'||k==='I2'?.9:1}"/>`;if(!ex)h+=`<circle cx="${x+15}" cy="${y0+dir*4}" r="${3+w*.45}" fill="var(--neg)"/>`}
+  }
+  for(const k of ['E1','E2','I1','I2']){
+    const [x,y]=N[k],ex=k[0]==='E',f=k==='E1'?`rgb(${mix(bg,pos,.85).map(Math.round)})`:tint(resp[k]);
+    h+=ex?`<path d="M${x} ${y-R-4}L${x+R+4} ${y+R-8}L${x-R-4} ${y+R-8}Z" fill="${f}" stroke="var(--pos)" stroke-width="3" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r="${R-2}" fill="${f}" stroke="var(--neg)" stroke-width="3"/>`;
+    h+=`<text x="${x}" y="${y+(ex?14:6)}" font-size="20" font-weight="700" text-anchor="middle" ${k==='E1'?'style="fill:#fff;stroke:none"':''}>${k[0]}<tspan font-size="13" dy="4">${k[1]}</tspan></text>`;
+    if(k!=='E1')h+=`<text x="${x+(k[1]==='1'?-R-10:R+10)}" y="${y+(ex?-R+4:R+4)}" font-size="14" text-anchor="${k[1]==='1'?'end':'start'}">${s.st?(resp[k]>=0?'+':'')+fmt(resp[k]):''}</text>`;
+  }
+  let sp='M0 0';for(let t=0;t<=6*Math.PI;t+=.25){const r=1.15*t;sp+=`L${(r*Math.cos(t)).toFixed(1)} ${(r*Math.sin(t)).toFixed(1)}`}
+  h+=`<g transform="translate(78 92)"><path d="${sp}" fill="none" stroke="var(--ink)" stroke-width="1.6"/></g><text x="78" y="132" font-size="13" text-anchor="middle">stim</text>`;
+  $('circ').innerHTML=h;
+}
+
+/* readouts */
+function readout(s){
+  const sup=s.psi<0;
+  $('head').innerHTML=!s.st?'Unstable: no steady state':`Stimulating E1 <b style="color:var(${sup?'--neg':'--pos'})">${sup?'suppresses':'facilitates'}</b> E2`;
+  $('psi').textContent=s.st?`ψ = ${fmt(s.psi)}`:'';
+  const cd=P.wEE*(P.wII+1/(2*P.rI*s.aI)),xp=P.wEI*P.wIE,isnv=s.A*(1+P.gE);
+  $('chips').innerHTML=[s.st?'<span class="chip">Stable</span>':'<span class="chip k">Unstable</span>',s.isn?'<span class="chip k">ISN</span>':'<span class="chip">Not ISN</span>',s.st?`<span class="chip ${sup?'n':'p'}">${sup?'Suppression':'Facilitation'}</span>`:''].join('');
+  const L=['E1 → E2 excitation','E2 recurrent excitation','I1 → E2 inhibition','I2 → E2 inhibition'],V=s.st?s.dr:[0,0,0,0];
+  const mx=Math.max(1e-12,...V.map(Math.abs),Math.abs(s.st?s.psi:0));
+  const row=(l,v,c,t)=>`<div class="row${t?' tot':''}"><span>${l}</span><div class="trk"><div class="bar" style="background:var(${c});${v<0?'right':'left'}:50%;width:${Math.abs(v)/mx*50}%"></div></div><span class="n">${s.st?fmt(v):'—'}</span></div>`;
+  $('rows').innerHTML=L.map((l,i)=>row(l,V[i],V[i]<0?'--neg':'--pos')).join('')+row('Net change in E2',s.st?s.psi:0,s.psi<0?'--neg':'--pos',1);
+  const ev=o=>o.im>0?`${fmt(o.re)} ± ${fmt(o.im)}i`:`${fmt(o.l1)}, ${fmt(o.l2)}`;
+  const T=s.m[1],O=s.m[-1],thr=xp>P.wEE*P.wII?1/(2*s.aI*(xp/P.wEE-P.wII)):Infinity,risn=P.wEE>0?1/(s.aE*P.wEE*(1+P.gE)):Infinity;
+  $('cards').innerHTML=`<div class="card stb"><h3>Is there a stable steady state?</h3><p class="q">Linearized dynamics dr/dt = J·r with J = −1 + M. Every eigenvalue of J needs a negative real part. For each 2×2 pattern that means det J &gt; 0 (no runaway) and tr J &lt; 0 (no growing oscillation). det J is also the denominator of every influence, which blows up as det → 0.</p>
+  <table><tr><td></td><td class="n">eigenvalues of J</td><td class="n">det</td><td class="n">tr</td></tr><tr><td>Together</td><td class="n">${ev(T)}</td><td class="n">${fmt(T.det)}</td><td class="n">${fmt(T.tr)}</td></tr><tr><td>Opposite</td><td class="n">${ev(O)}</td><td class="n">${fmt(O.det)}</td><td class="n">${fmt(O.tr)}</td></tr></table>
+  <p class="v">${s.st?'Stable: all real parts &lt; 0':'Unstable: a pattern fails det &gt; 0 or tr &lt; 0'}</p></div>
+  <div class="card cd"><h3>Cross-dominance: what sign does E2 see?</h3><p class="q">Does the E→I→E loop outweigh direct E→E excitation? At γ<sub>E</sub> = 1 E2 is suppressed when</p>
+  <p class="eq">w<sub>EE</sub>(w<sub>II</sub> + 1/2ρ<sub>I</sub>a<sub>I</sub>) &lt; w<sub>EI</sub>w<sub>IE</sub><br>${P.rI>0?fmt(cd):'∞'} ${cd<xp?'&lt;':'&gt;'} ${fmt(xp)}</p>
+  <p class="q">Only ρ<sub>I</sub> appears, so the boundary is a horizontal line at ρ<sub>I</sub>* = ${isFinite(thr)?fmt(thr):'none (w<sub>EI</sub>w<sub>IE</sub> ≤ w<sub>EE</sub>w<sub>II</sub>: never suppressive)'}.${P.gE<1?' At γ<sub>E</sub> &lt; 1 the line bends; the sign shown is from the full solution.':''}</p>
+  <p class="v">${!s.st?'—':s.psi<0?'Suppression: cross-loop wins':'Facilitation: direct excitation wins'}</p></div>
+  <div class="card isn"><h3>ISN: would excitation run away alone?</h3><p class="q">Freeze inhibition: dr<sub>E</sub>/dt = −r<sub>E</sub> + ρ<sub>E</sub>W<sub>EE</sub>·r<sub>E</sub>. A pattern with eigenvalue λ of ρ<sub>E</sub>W<sub>EE</sub> grows as e<sup>(λ−1)t</sup>, so ISN means the largest λ &gt; 1 while the full network is stable.</p>
+  <table><tr><td>Together λ = ρ<sub>E</sub>a<sub>E</sub>w<sub>EE</sub>(1+γ<sub>E</sub>)</td><td class="n">${fmt(T.lam)}</td></tr><tr><td>Opposite λ = ρ<sub>E</sub>a<sub>E</sub>w<sub>EE</sub>(1−γ<sub>E</sub>)</td><td class="n">${fmt(O.lam)}</td></tr><tr><td>Driving both I cells changes their rate by (1−λ)/det</td><td class="n">${s.st?fmt(T.par):'—'}</td></tr></table>
+  <p class="q">Only ρ<sub>E</sub> appears, so the boundary is a vertical line at ρ<sub>E</sub>* = ${isFinite(risn)?fmt(risn):'∞'}. In ISN the I rate falls when I is driven: the paradoxical effect.</p>
+  <p class="v">${!s.st?'— (no stable state)':s.isn?'ISN: inhibition holds excitation in check':'Not ISN: excitation is stable on its own'}</p></div>`;
+}
+
+/* heat maps */
+function axes(c,m,pw,ph,W,H){
+  const X=v=>m.l+(v-c.xr[0])/(c.xr[1]-c.xr[0])*pw,Y=v=>m.t+(c.yr[1]-v)/(c.yr[1]-c.yr[0])*ph;
+  let h=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+  const xt=W<420?c.xt.filter((_,i)=>i%2==0):c.xt;
+  h+=xt.map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t+ph}" y2="${m.t+ph+5}" stroke="var(--mute)"/><text x="${X(v)}" y="${m.t+ph+19}" font-size="13" text-anchor="middle">${v}</text>`).join('');
+  h+=c.yt.map(v=>`<line x1="${m.l-5}" x2="${m.l}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mute)"/><text x="${m.l-8}" y="${Y(v)+4}" font-size="13" text-anchor="end">${v}</text>`).join('');
+  h+=`<text x="${m.l+pw/2}" y="${H-6}" font-size="14" text-anchor="middle">${c.xl}</text><text transform="translate(14 ${m.t+ph/2}) rotate(-90)" font-size="14" text-anchor="middle">${c.yl}</text>`;
+  return{h,X,Y};
+}
+function heat(fig,c){
+  const cv=fig.querySelector('canvas'),sv=fig.querySelector('svg'),W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const m={l:58,r:12,t:10,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b,dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,Math.round(pw*dpr)),ch=Math.max(1,Math.round(ph*dpr));
+  Object.assign(cv.style,{left:m.l+'px',top:m.t+'px',width:pw+'px',height:ph+'px'});cv.width=cw;cv.height=ch;
+  const v=new Float32Array(cw*ch),smp=[];
+  for(let j=0;j<ch;j++){const y=c.yr[1]-(j+.5)/ch*(c.yr[1]-c.yr[0]);for(let i=0;i<cw;i++){const x=c.xr[0]+(i+.5)/cw*(c.xr[1]-c.xr[0]),z=c.f(x,y);v[j*cw+i]=z;if(isFinite(z)&&(i*7+j)%11==0)smp.push(Math.abs(z))}}
+  smp.sort((a,b)=>a-b);const s=smp.length?(smp[Math.floor(smp.length*.9)]||1e-9):1;
+  const bg=probe('--bg'),pos=probe('--pos'),neg=probe('--neg'),ink=probe('--ink'),ht=probe('--hatch'),ctx=cv.getContext('2d'),img=ctx.createImageData(cw,ch),d=img.data,k=Math.max(1,Math.round(dpr)),hp=Math.round(7*dpr);
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
+    const z=v[j*cw+i];let col;
+    if(!isFinite(z))col=(i+j)%hp<Math.max(1,dpr*2)?mix(bg,ht,1):mix(bg,ht,.35);
+    else{const t=Math.max(-1,Math.min(1,z/s));col=mix(bg,t<0?neg:pos,Math.pow(Math.abs(t),.6)*.9);
+      const zr=i+k<cw?v[j*cw+i+k]:z,zd=j+k<ch?v[(j+k)*cw+i]:z;
+      if((isFinite(zr)&&(z>0)!==(zr>0))||(isFinite(zd)&&(z>0)!==(zd>0)))col=ink;
+      else if(!isFinite(zr)||!isFinite(zd))col=mix(bg,ink,.5);}
+    const o=(j*cw+i)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;}
+  ctx.putImageData(img,0,0);
+  const a=axes(c,m,pw,ph,W,H);let h=`<defs><pattern id="hp${c.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink)" stroke-width="1.4" opacity=".45"/></pattern><clipPath id="cl${c.id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`+a.h;
+  if(c.isn<c.xr[1]){const x=Math.max(m.l,a.X(c.isn));h+=`<g clip-path="url(#cl${c.id})"><rect x="${x}" y="${m.t}" width="${m.l+pw-x}" height="${ph}" fill="url(#hp${c.id})"/><line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/></g>`;
+    if(m.l+pw-x>34)h+=`<text x="${x+8}" y="${m.t+20}" font-size="15" font-weight="700">ISN</text>`;}
+  const px=a.X(c.pt[0]),py=a.Y(c.pt[1]);
+  if(px>=m.l-1&&px<=m.l+pw+1&&py>=m.t-1&&py<=m.t+ph+1)h+=`<circle cx="${px}" cy="${py}" r="9" fill="none" stroke="var(--bg)" stroke-width="5"/><circle cx="${px}" cy="${py}" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${px}" cy="${py}" r="2.5" fill="var(--ink)"/>`;
+  sv.innerHTML=h;
+  sv.onpointerdown=sv.onpointermove=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=sv.getBoundingClientRect(),x=c.xr[0]+(e.clientX-r.left-m.l)/pw*(c.xr[1]-c.xr[0]),y=c.yr[1]-(e.clientY-r.top-m.t)/ph*(c.yr[1]-c.yr[0]);c.pick(Math.max(c.xr[0],Math.min(c.xr[1],x)),Math.max(c.yr[0],Math.min(c.yr[1],y)));if(e.type==='pointerdown')sv.setPointerCapture(e.pointerId)};
+}
+const nt=(lo,hi,n)=>{const r=(hi-lo)/n,p=10**Math.floor(Math.log10(r)),f=r/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p,a=[];for(let x=Math.ceil(lo/st)*st;x<=hi+1e-12;x+=st)a.push(+x.toFixed(10));return a};
+
+function coupling(){
+  const fig=$('fc'),sv=fig.querySelector('svg'),W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const m={l:58,r:12,t:10,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b,n=120;
+  const run=g=>Array.from({length:n+1},(_,i)=>{const x=i/n;return[x,psiAt({...P,...g,gE:x})]});
+  const cur=run({}),lo=run(LO),hi=run(HI),all=[...cur,...lo,...hi].map(p=>p[1]).filter(isFinite);
+  let y0=Math.min(0,...all),y1=Math.max(0,...all);if(y1-y0<1e-9){y0-=1e-3;y1+=1e-3}const pad=(y1-y0)*.08;y0-=pad;y1+=pad;
+  const c={xr:[0,1],yr:[y0,y1],xt:[0,.25,.5,.75,1],yt:nt(y0,y1,4).map(v=>+v.toPrecision(2)),xl:'Functional coupling γ<tspan font-size="11" dy="4">E</tspan>',yl:'Influence ψ'};
+  const a=axes(c,m,pw,ph,W,H);
+  const path=pts=>{let d='',pen=false;for(const [x,y] of pts){if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+a.X(x).toFixed(1)+' '+a.Y(y).toFixed(1);pen=true}return d};
+  let h=a.h+`<line x1="${m.l}" x2="${m.l+pw}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mute)"/>`;
+  h+=`<path d="${path(lo)}" fill="none" stroke="var(--pos)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="${path(hi)}" fill="none" stroke="var(--neg)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="${path(cur)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  const lab=(pts,t,col)=>{const p=pts[n];return isFinite(p[1])?`<text x="${a.X(1)-4}" y="${a.Y(p[1])+(t==='low'?-8:16)}" font-size="13" text-anchor="end" style="fill:var(${col})">${t}</text>`:''};
+  h+=lab(lo,'low','--pos')+lab(hi,'high','--neg');
+  const cp=psiAt(P);if(isFinite(cp))h+=`<circle cx="${a.X(P.gE)}" cy="${a.Y(cp)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  sv.innerHTML=h;
+  sv.onpointerdown=sv.onpointermove=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=sv.getBoundingClientRect();P.gE=Math.max(0,Math.min(1,(e.clientX-r.left-m.l)/pw));syncSl();update();if(e.type==='pointerdown')sv.setPointerCapture(e.pointerId)};
+}
+
+function maps(){
+  const aE=1/S2;
+  heat($('fg'),{id:'g',xr:[0,2],yr:[0,1.5],xt:[0,.5,1,1.5,2],yt:[0,.5,1,1.5],xl:'Excitatory gain ρ<tspan font-size="11" dy="4">E</tspan>',yl:'Inhibitory gain ρ<tspan font-size="11" dy="4">I</tspan>',
+    f:(x,y)=>psiAt({...P,rE:x,rI:y}),isn:1/(aE*P.wEE*(1+P.gE)),pt:[P.rE,P.rI],
+    pick:(x,y)=>{P.rE=+x.toFixed(2);P.rI=+y.toFixed(2);syncSl();update()}});
+  heat($('fw'),{id:'w',xr:[0,8],yr:[0,20],xt:[0,2,4,6,8],yt:[0,5,10,15,20],xl:'w<tspan font-size="11" dy="4">EE</tspan>',yl:'w<tspan font-size="11" dy="4">EI</tspan><tspan dy="-4"> · </tspan>w<tspan font-size="11" dy="4">IE</tspan>',
+    f:(x,y)=>psiAt({...P,wEE:x,wEI:Math.sqrt(y),wIE:Math.sqrt(y)}),isn:P.rE>0?1/(P.rE*aE*(1+P.gE)):Infinity,pt:[P.wEE,P.wEI*P.wIE],
+    pick:(x,y)=>{P.wEE=+x.toFixed(2);const q=P.wEI*P.wIE;if(q>0){const k=Math.sqrt(y/q);P.wEI=+(P.wEI*k).toFixed(2);P.wIE=+(P.wIE*k).toFixed(2)}else{P.wEI=P.wIE=+Math.sqrt(y).toFixed(2)}syncSl();update()}});
+}
+
+let raf=0;
+function update(){SL.forEach(([k])=>{$('o-'+k).textContent=fmt(P[k])});const s=solve(P);circuit(s);readout(s);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{maps();coupling()})}
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{maps();coupling()})});
+['fg','fw','fc'].forEach(i=>ro.observe($(i)));
+new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+syncSl();update();
+}
+</script>
+</body>
+</html>
