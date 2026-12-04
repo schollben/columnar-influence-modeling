@@ -7,3 +7,5 @@
 | 2026-12-04 | No 1D spiking model | Ben dropped it; 2D rate models come first, spiking later |
 | 2026-12-04 | Order: analytic, then rate with map, then spiking, each behind a gate | Answer each question at the lowest cost first |
 | 2026-12-04 | Explorer keeps illustrative weights (wEE 1, wEI = wIE 3, wII 2.5, σI/σE 1.5) | Ben: keep as is; the page says they are not fitted values |
+| 2026-12-04 | Project moved to git repo `~/Documents/claude/columnar-influence-modeling`; data and paper stay in Dropbox `2poptostim/` | Ben's choice; version control and GitHub backup. Dropbox `modeling/` copy left as is |
+| 2026-12-04 | Zenodo code vendored unmodified in `vendor/influence_mapping/` | MIT license; adapt copies in `src/` |
