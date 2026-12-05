@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-05 (after S5–S6 and S4b)
+Last updated: 2026-12-05 (after S4b and E1–E4)
 
 ## Scope
 Theoretical predictions and model exploration only: no data fitting, no GLM (decisions.md, 2026-12-04).
@@ -9,6 +9,7 @@ Theoretical predictions and model exploration only: no data fitting, no GLM (dec
 Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S6b (gain trajectories), then S7 (G1).
 
 ## Done
+- 2026-12-05: E1–E4 (1D ring, ensembles; Ben paused 2D modularity for this). `src/feature_ring.py` = published ring + orientation axis (similarity independent of distance), long-range iso E→E/E→I term, power-law nonlinear version; tests in `tests/test_feature_ring.py`. Scripts `src/e1_single_target.py`, `e2_ensemble_linear.py`, `e3_ensemble_nonlinear.py`, `e4_long_range.py`. Note: `notes/e1-e4-ensemble-ring-2026-12-05.md`. Findings: linear ensembles = overlap of single fields (mutual target term samples ψ̃ at k = q/s); similarity effects on targets reverse between low and high gain; departures from linear summation need ≳10% rate changes and are sublinear for dense iso CD ensembles only with input inside the gain; long-range iso influence flips from facilitating (low gain) to suppressive (high gain) for wIE_lr/wEE_lr ≈ 2–4; long-range E destabilises ISN+CD via an oscillatory m = 1 mode that E→I cannot fix.
 - 2026-12-05: S4b. Heterogeneous anisotropic Gaussian kernels (`src/sheet_het.py`, dense solve; tests). Random heterogeneity: CD becomes a per-target fraction, lost mainly through local suppression (CD 1.00 to 0.68, CD + ISN 1.00 to 0.52 of targets at eta 0.5); near-critical LELI set goes unstable at eta 0.1. Map-linked anisotropy: local E-E influence tracks selectivity (pinwheels most suppressive, domain interiors facilitating); iso-oriented sites more suppressed than orthogonal. `notes/s4b-heterogeneous-2026-12-05.md`.
 - 2026-12-05: S5–S6. Continuum 2D module `src/spectra2d.py` (stability at all k, static vs oscillatory, τI/τE; Lyapunov spontaneous spectra; correlations) with tests; reference-set metrics `src/s5_spectra_reference_sets.py`; coexistence scan over a = ρE wEE, b = ρI wII, c = ρEρI wEI wIE, σI/σE, τI/τE, σE mapping `src/s6_coexistence_scan.py`. Notes: `notes/s5-s6-coexistence-2026-12-05.md`. Findings: every CD point keeps min det(1−M) ≥ 0.55, so zero-frequency modular gain ≤ 3.5×; strong band-pass gain needs Λ* ≥ 3.3–4.3σE, so at σE = 250 µm almost no isotropic set is modular, CD or not; 2 mm correlation is capped at ~0.2 in any isotropic sheet (data 0.3); coexistence only near the oscillatory boundary with slow inhibition at σE = 130 µm (weak). Lead: the same weights can be modular at one gain pair and CD at another (κ = wEIwIE/(wEEwII) is gain-invariant).
 - 2026-12-05: S4. Surveyed published 2D E/I models with code (`notes/s4-survey-2d-models-2026-12-05.md`); none is a drop-in base, so wrote `src/sheet2d.py` (FFT, both opto conventions, tests in `tests/`). Five CD criteria re-checked in 2D (`src/s4_cd_criteria_2d.py`, `notes/s4-2d-port-2026-12-05.md`): CD regime survives but shrinks ~1/3 and shifts to weaker wEE; local suppression is the criterion 2D changes most; the published Fig. 4c example fails it at rho = 1 in 2D.
@@ -19,6 +20,7 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - 2026-12-04: Wrote the project plan doc and created this folder.
 
 ## Next sessions, in order
+- [ ] E5. Ensembles with contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
 - [x] S1. Import the published model code, Python 3.12 environment, reproduce Fig. 4 and 5, record parameters. Done 2026-12-04.
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
 - [ ] S3. Plausible parameter ranges from Gordon Smith's papers (modular wavelength, correlation range, patch spacing, tuning); no lab data, no fitting. Start from `lit/parameter-candidates.md`: confirm each value against its figure/table; fill gaps (adult ferret map spacing, ferret patch spacing, Powell 2025 per-age wavelength); verify the Q2/Q3 references still listed as unverified.
