@@ -34,6 +34,7 @@
 | 2026-12-05 | Build orientation-similarity connectivity (S4c) now, ahead of G1, as exploration | Ben (decision card); S4b showed similarity barely matters without recipient-tuning dependence |
 | 2026-12-05 | Tuned connectivity form: W = G(distance) × (1 + κ_KL cos 2Δθ), presynaptic column rescaled to keep total weight w_KL | Keeps the integral convention; κ per pathway |
 | 2026-12-05 | Tuning strength κ is per cell, drawn from Beta(3, 2) on [0, 1] (median 0.61); E and I outputs always tuned, from the same distribution | Ben: units are not equally tuned; in ferret E and I are similarly tuned |
+| 2026-12-05 | Cell-level ring (E5): per-cell output tuning κ ~ Beta(3, 2) on [0, 1], same for E and I, as cosine depth 1 + κ cos 2Δθ; functional coupling = noise correlation, varied by specific E→E assemblies or shared input, independent of tuning | Ben: κ from a distribution (median ~0.6), E and I always tuned and similar in ferret; coupling is likely shared input or specific E connectivity, not tuning |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
