@@ -20,6 +20,7 @@ Phase 0 (literature and scoping), before gate G0. S4 (2D port) done ahead of S2/
 - [ ] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3.
 - [ ] S3. Plausible parameter ranges from Gordon Smith's papers (modular wavelength, correlation range, patch spacing, tuning); no lab data, no fitting.
 - [x] S4. Port to a 2D isotropic sheet; re-check the five CD criteria in 2D. Done 2026-12-05.
+- [ ] S4b. (Proposed, scope pending Ben) Heterogeneous / anisotropic Gaussian connectivity, random and map-linked; CD criteria per target site. Plan: `notes/s4b-heterogeneous-plan-2026-12-05.md`.
 - [ ] S5. Stability at all spatial frequencies (incl. tau_I/tau_E, oscillatory), cross-check against Chau et al. 2025 analytic 2D kernels; modularity measures (k*, peak gain, distance to static vs oscillatory instability).
 - [ ] S6. Coexistence scan: CD only, modular only, both, neither, unstable.
 - [ ] S7. Gate G1 review.
