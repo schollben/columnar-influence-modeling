@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-05 (after S4b and E1–E4)
+Last updated: 2026-12-05 (two-layer plan)
 
 ## Scope
 Theoretical predictions and model exploration only: no data fitting, no GLM (decisions.md, 2026-12-04).
@@ -9,6 +9,7 @@ Theoretical predictions and model exploration only: no data fitting, no GLM (dec
 Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S6b (gain trajectories), then S7 (G1).
 
 ## Done
+- 2026-12-05: Two-layer network plan (no code). `notes/two-layer-plan-2026-12-05.md`: L4 → L2/3 cell-level rate network, stages T0–T8, decisions D1–D14. Key identity: without L2/3 → L4 feedback and at fixed gains, influence is independent of L4; L4 sets tuning and shared-input noise correlation only, and reaches influence through gains (T5) or feedback (T8).
 - 2026-12-05: S4c (exploratory, ahead of G1, Ben's OK). Orientation-similarity blob connectivity (Gaussian × (1 + κ cos 2Δθ), column-normalised) on the map sheet; Fig. 4c weights, low/high gain. Similarity now matters as much as distance; its sign depends on I-output tuning: E-only tuning spares iso and suppresses ortho, E+I tuning gives feature-specific suppression of iso. `notes/s4c-blobs-2026-12-05.md`.
 - 2026-12-05: E5. Cell-level ring `src/cell_ring.py` (per-cell θ on a 1D map, κ ~ Beta(3,2) for E and I outputs, assemblies with specific E→E or shared input; tests). `src/e5_coupling_vs_similarity.py`, `notes/e5-cell-ring-2026-12-05.md`. Tuned outputs give feature-specific suppression (similar cells suppressed) in ISN+CD and 4c at high gain; specific E→E coupling makes influence follow noise correlation; shared input raises noise correlation without changing influence.
 - 2026-12-05: E1–E4 (1D ring, ensembles; Ben paused 2D modularity for this). `src/feature_ring.py` = published ring + orientation axis (similarity independent of distance), long-range iso E→E/E→I term, power-law nonlinear version; tests in `tests/test_feature_ring.py`. Scripts `src/e1_single_target.py`, `e2_ensemble_linear.py`, `e3_ensemble_nonlinear.py`, `e4_long_range.py`. Note: `notes/e1-e4-ensemble-ring-2026-12-05.md`. Findings: linear ensembles = overlap of single fields (mutual target term samples ψ̃ at k = q/s); similarity effects on targets reverse between low and high gain; departures from linear summation need ≳10% rate changes and are sublinear for dense iso CD ensembles only with input inside the gain; long-range iso influence flips from facilitating (low gain) to suppressive (high gain) for wIE_lr/wEE_lr ≈ 2–4; long-range E destabilises ISN+CD via an oscillatory m = 1 mode that E→I cannot fix.
@@ -22,6 +23,7 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - 2026-12-04: Wrote the project plan doc and created this folder.
 
 ## Next sessions, in order
+- [ ] T0 two-layer build (after Ben settles D1, D3, D4, D5, D10): `src/two_layer.py` reusing `CellRing`, tests for the one-layer identity and covariance. See `notes/two-layer-plan-2026-12-05.md`.
 - [ ] E6. Ensembles on the cell-level ring (co-located members vs non-members), contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
 - [x] S1. Import the published model code, Python 3.12 environment, reproduce Fig. 4 and 5, record parameters. Done 2026-12-04.
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
@@ -35,4 +37,4 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - [ ] S7. Gate G1 review.
 
 ## Blockers and needs from Ben
-- None.
+- Two-layer decisions D1, D3, D4, D5, D10 before T0 (D6–D9, D11–D14 later), in `notes/two-layer-plan-2026-12-05.md`.
