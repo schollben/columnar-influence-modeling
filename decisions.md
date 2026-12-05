@@ -18,6 +18,9 @@
 | 2026-12-04 | Q3: iso-orientation patchy long-range E→E/E→I only; ignore retinotopy unless it proves unavoidable | Ben; keeps Q3 focused on orientation-specific coupling |
 | 2026-12-04 | No data fitting. Lab data not used; values from Gordon Smith's papers only set plausible parameter ranges (e.g. modular wavelength, patch spacing) | Ben; goal is theoretical predictions and model exploration |
 | 2026-12-04 | No GLM pipeline validation; project goal is theoretical predictions and model exploration, not fitting to the experimental pipeline | Ben; future ensemble experiments will not use the GLM |
+| 2026-12-05 | A citation counts as verified only if its DOI resolves to a registry record (Crossref/OpenAlex) or PMC/publisher page matching authors, year, title, journal, volume, pages | Three DOIs recalled from memory were wrong; memory alone is not a source |
+| 2026-12-05 | Literature values in `lit/` are candidates until S3 checks each against its figure/table | They were extracted from full text by an automated reader |
+| 2026-12-05 | Report modular wavelengths in σE and in mm, and flag the σE ≈ 250 µm mapping as an assumption for Q1 | Under it the published LELI set peaks at ~1.9 mm, twice the measured ~0.85 mm |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
