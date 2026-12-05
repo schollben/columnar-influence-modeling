@@ -32,4 +32,4 @@ Follow-up modeling project to the paper "Single-cell optogenetic perturbations r
 - Two-pair explorer (illustrative weights): `tools/two-pair-explorer.html`.
 
 ## Layout
-`src/` code · `notebooks/` exploration · `figures/` outputs · `lit/` verified bibliography · `notes/` reviews and working notes · `tools/` standalone pages · `vendor/` third-party code, unmodified
+`src/` code · `tests/` checks · `notebooks/` exploration · `figures/` outputs · `lit/` verified bibliography · `notes/` reviews and working notes · `tools/` standalone pages · `vendor/` third-party code, unmodified
