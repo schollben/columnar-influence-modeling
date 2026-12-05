@@ -159,7 +159,7 @@ def cd_criteria(sheet: Sheet, convention: str = "rate") -> dict:
     else:
         psi = sheet.influence("E", convention)["E"]
         ring = np.abs(d - X_LD) <= sheet.dx / 2 + 1e-9
-        out.update(avg=psi[d < X_AVG].mean(), local=psi[d < X_LOCAL].mean(),
+        out.update(avg=psi[d < X_AVG - 1e-9].mean(), local=psi[d < X_LOCAL - 1e-9].mean(),
                    rmin=d.flat[np.argmin(psi)], ld=psi[ring].mean(),
                    net_k0=sheet.net_influence_k0("E", "E", convention))
     out["c_avg"] = bool(stable and out["avg"] < 0)
