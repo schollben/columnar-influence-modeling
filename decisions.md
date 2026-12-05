@@ -24,6 +24,7 @@
 | 2026-12-05 | Literature values in `lit/` are candidates until S3 checks each against its figure/table | They were extracted from full text by an automated reader |
 | 2026-12-05 | Report modular wavelengths in σE and in mm, and flag the σE ≈ 250 µm mapping as an assumption for Q1 | Under it the published LELI set peaks at ~1.9 mm, twice the measured ~0.85 mm |
 | 2026-12-05 | Threads merge their own PRs once checks pass; no approval from Ben needed | Ben: exploratory project, doesn't want to approve every merge |
+| 2026-12-05 | S4b heterogeneous kernels: per-presynaptic-site anisotropic Gaussians (width, area-preserving aspect, axis, strength), dense LU on 12 sigma_E at dx 0.2; map-linked axis = local preferred orientation, aspect scaled by selectivity | Ben chose random then map-linked; dense solve is exact and fast at 7,200 units; dx 0.2 within 4% of dx 0.1 for isotropic kernels |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
