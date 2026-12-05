@@ -85,6 +85,8 @@ class HetSheet:
     rhoI: float = 1.0
     L: float = 12.0
     n: int = 60
+    theta: np.ndarray | None = None   # preferred orientation per site (n, n), for tuning
+    kappa: dict | None = None         # orientation specificity per pathway, keys 'EE','EI','IE','II'
 
     @property
     def dx(self):
@@ -111,12 +113,25 @@ class HetSheet:
         q = u ** 2 / (var * a ** 2) + v ** 2 * a ** 2 / var
         return d * np.exp(-q / 2) / (2 * np.pi * var) * self.dx ** 2
 
+    def tuned(self, K: np.ndarray, kappa: float) -> np.ndarray:
+        """Orientation-similarity weighting (S4c): K[i, j] * (1 + kappa cos 2(theta_i - theta_j)),
+        each presynaptic column rescaled to keep its original sum (total outgoing weight
+        stays w_KL * d_j). kappa = 0 leaves K unchanged."""
+        if kappa == 0 or self.theta is None:
+            return K
+        th = self.theta.ravel()
+        T = K * (1 + kappa * np.cos(2 * (th[:, None] - th[None, :])))
+        return T * (K.sum(0) / T.sum(0))[None, :]
+
     def M(self) -> np.ndarray:
         if not hasattr(self, "_M"):
             KE = self.kernel(self.fE, 1.0)
             KI = self.kernel(self.fI, self.sigma_ratio)
-            self._M = np.block([[self.rhoE * self.wEE * KE, -self.rhoE * self.wEI * KI],
-                                [self.rhoI * self.wIE * KE, -self.rhoI * self.wII * KI]])
+            k = {"EE": 0.0, "EI": 0.0, "IE": 0.0, "II": 0.0, **(self.kappa or {})}
+            self._M = np.block([[self.rhoE * self.wEE * self.tuned(KE, k["EE"]),
+                                 -self.rhoE * self.wEI * self.tuned(KI, k["EI"])],
+                                [self.rhoI * self.wIE * self.tuned(KE, k["IE"]),
+                                 -self.rhoI * self.wII * self.tuned(KI, k["II"])]])
         return self._M
 
     def max_eig(self, k=6) -> float:

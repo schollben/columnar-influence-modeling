@@ -31,6 +31,8 @@
 | 2026-12-05 | 1D ensemble work (E1–E4) uses the published ring plus an orientation axis: W = w·Gauss(Δx)·vonMises(Δθ), κE 1, κI 0.5 default | Ben: straightforward extension of the paper's ring; on a distance-only ring similarity equals proximity, the θ axis separates them. κ = 0 reproduces the ring exactly |
 | 2026-12-05 | Departure from linear summation measured with f(u) = [u]₊², background set so the uniform state has the chosen gains | Linear model sums exactly; minimal nonlinearity that yields the Fig. 4i gains at its operating point |
 | 2026-12-05 | Long-range term = iso-orientation Gaussian (σ_lr 6σE, κ_lr 2) on W_EE and W_IE (E→I), ratio wIE_lr/wEE_lr scanned | decisions 2026-12-04 Q3 scope; E→I is wIE in our convention |
+| 2026-12-05 | Build orientation-similarity connectivity (S4c) now, ahead of G1, as exploration | Ben (decision card); S4b showed similarity barely matters without recipient-tuning dependence |
+| 2026-12-05 | Tuned connectivity form: W = G(distance) × (1 + κ_KL cos 2Δθ), presynaptic column rescaled to keep total weight w_KL | Keeps the integral convention; κ per pathway |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.

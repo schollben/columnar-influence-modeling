@@ -29,3 +29,17 @@ def test_isotropic_criteria_same_for_every_target():
     ref = cd_criteria(Sheet(0.6, 2.8, 2.8, 2.5, L=L, n=n))
     assert np.allclose(c["local"], ref["local"]) and np.allclose(c["avg"], ref["avg"])
     assert np.allclose(c["rmin"], ref["rmin"]) and np.allclose(c["ld"], ref["ld"])
+
+
+def test_kappa_zero_and_column_sums():
+    from sheet_het import orientation_map
+    n, L = 30, 6.0
+    th, _ = orientation_map(n, L, 3.5, rng=1)
+    base = HetSheet(1.1, 2.89, 2.89, 2.5, HetFields.isotropic(n), HetFields.isotropic(n), L=L, n=n)
+    z = HetSheet(1.1, 2.89, 2.89, 2.5, HetFields.isotropic(n), HetFields.isotropic(n), L=L, n=n,
+                 theta=th, kappa={"EE": 0, "EI": 0, "IE": 0, "II": 0})
+    assert np.array_equal(base.M(), z.M())
+    t = HetSheet(1.1, 2.89, 2.89, 2.5, HetFields.isotropic(n), HetFields.isotropic(n), L=L, n=n,
+                 theta=th, kappa={"EE": 0.8, "EI": 0.5, "IE": 0.8, "II": 0.5})
+    assert np.allclose(t.M().sum(0), base.M().sum(0))      # total outgoing weight preserved
+    assert not np.allclose(t.M(), base.M())
