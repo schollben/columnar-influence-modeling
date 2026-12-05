@@ -22,4 +22,6 @@ No published code is a drop-in base for Phase 1. None combines a 2D isotropic E/
 
 **Recommendation: write our own** small NumPy module (FFT on a periodic 2D grid, one 2×2 solve per wavevector). For translation-invariant linear models this is about 100 lines, exact for a circulant system, fast enough for parameter scans, and it extends to maps and long-range kernels later. Use Chau et al. 2025 as an independent analytic check, and keep the Obeid & Miller and Huang & Doiron codes as references for Phases 2 to 4 (maps, long-range, spiking).
 
+**On Chau, Miller & Palmigiano (Ben, 2026-12-05):** an important, closely related paper for this project. It uses different spatial connectivity schemes. Its framework can include kinds of inhibitory connectivity built on functional and anatomical data that do not exist for the ferret. So it serves as a reference and cross-check, not as a base.
+
 Risk is low, so S4 went ahead on this basis (`src/sheet2d.py`).
