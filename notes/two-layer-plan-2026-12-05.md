@@ -1,6 +1,6 @@
 # Two-layer (L4 → L2/3) cell-level rate network: staged plan (2026-12-05)
 
-Status: plan only, no code. D2 settled by Ben (cell-level network). D1, D3–D12 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
+Status: plan only, no code. D2 settled by Ben (cell-level network). D1, D3–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
 
 ## Why
 E5 and S4c showed the limit of the one-layer models: orientation selectivity, functional coupling (noise correlation) and connectivity all come from the same W, so they cannot be varied separately. In E5, shared input had to be added by hand (assembly labels). Proposal: an L4-like feedforward layer supplies tuning and shared noisy input; L2/3 recurrence supplies CD and specific E–E coupling. Each factor gets its own parameter, and the linear-response tools (`cell_ring.py`, `sheet2d.py`) still apply.
@@ -23,7 +23,7 @@ L2/3 rates r, L4 rates u, gains G = diag(ρ), recurrent W (L2/3), feedforward F 
 - Noise covariance: C = A G (F C_u Fᵀ + D) G Aᵀ, A = (1 − GW)⁻¹. Shared input = F C_u Fᵀ, set by FF overlap.
 - Tuning (mean response to orientation s): r̄(s) = A G F ū(s). Set by F, sharpened or broadened by tuned W.
 
-So: tuning ← (F, W); functional coupling ← (F-overlap, W); influence ← (W, G). L4 reaches influence only through (a) gains, once the operating point depends on L4 drive (stage T5), or (b) feedback L2/3 → L4 (stage T7). This separation is the point of the model and is the first thing tested (T0).
+So: tuning ← (F, W); functional coupling ← (F-overlap, W); influence ← (W, G). L4 reaches influence only through (a) gains, once the operating point depends on L4 drive (stage T5), or (b) feedback L2/3 → L4 (stage T8). This separation is the point of the model and is the first thing tested (T0).
 
 ## Kernel field vs cell-level network (Ben's question)
 | | Kernel field (continuum) | Cell-level network |
@@ -53,16 +53,17 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 | T4 | Specific E–E assemblies in L2/3 | w_assem = 0 recovers T3 | Partial correlations (influence, noise corr, signal corr) as in E5, now with mechanistic shared input | D9 |
 | T5 | Nonlinearity (D10: power law, n = 2); contrast enters via L4 drive; per-cell gains from the fixed point; opsin input inside f (gain convention automatic), rate injection from the linearisation | Small-contrast limit recovers fixed-gain results; gain pairs near Fig. 4i at chosen contrasts | ρE(c), ρI(c) distributions; influence vs contrast and stimulus orientation; does tuning now change influence (via gains)? | D10 |
 | T6 | Ensembles (Q2) in L2/3: chosen by tuning, by shared L4 input, by L2/3 coupling, by location; nonlinear summation; I targets | Linear sum exact in linear model | Ensemble influence and β (E3) vs selection rule, size, spread | D11 |
-| T7 | Optional extensions, one at a time: L2/3 → L4 feedback; L4 recurrence/E-I; long-range L2/3 (Q3); 2D sheet | Each reduces to prior stage when switched off | Q3 readouts (E4) with two layers | D12 |
+| T7 | Long-range L2/3 connectivity (Q3), forms and parameters scanned, not fixed (Ben: strength and extent of long-range E→E and E→I are unknown) | LR strength 0 recovers T6; stability per form (E4: LR E→E can destabilise ISN+CD via an oscillatory mode) | Stability region per form; far iso vs ortho influence vs contrast; effect on noise-corr range and ensembles | D12, D13 |
+| T8 | Optional, one at a time: L2/3 → L4 feedback; L4 recurrence / E–I | Each reduces to prior stage when off | | D14 |
 
 ## Decision points (open; recommendation in bold)
 **D1. Geometry for T0–T4.** (a) 1D cell ring, extending `cell_ring.py`; (b) small 2D cell sheet (~12σE square, ~10k L2/3 cells); (c) 1D now, 2D port before T5. **Rec (c)**: 1D is instant and directly comparable to E5; the identity and dissociation results do not depend on dimension. 2D before contrast/ensembles, where geometry matters (CLAUDE.md: new work is 2D).
 
 **D2. Representation. Settled (Ben, 2026-12-05): cell-level network.** Kernel field only as a test of the cell average.
 
-**D3. L4 composition at start.** (a) L4 = independent noisy rate sources (no L4 recurrence, E only); (b) L4 E+I with its own recurrence; (c) L4 E only with a global shared fluctuation. **Rec (a)**: simplest; L4 recurrence only reshapes C_u, which (a) can mimic by choosing C_u directly. (b) at T7 if needed.
+**D3. L4 composition at start.** (a) L4 = independent noisy rate sources (no L4 recurrence, E only); (b) L4 E+I with its own recurrence; (c) L4 E only with a global shared fluctuation. **Rec (a)**: simplest; L4 recurrence only reshapes C_u, which (a) can mimic by choosing C_u directly. (b) at T8 if needed.
 
-**D4. Feedback L2/3 → L4.** (a) none; (b) weak, added at T7. **Rec (a) now, (b) at T7**: with no feedback, L2/3 perturbations cannot reach L4 and the identity holds exactly; feedback is what lets L4 alter influence and should be a deliberate addition.
+**D4. Feedback L2/3 → L4.** (a) none; (b) weak, added at T8. **Rec (a) now, (b) at T8**: with no feedback, L2/3 perturbations cannot reach L4 and the identity holds exactly; feedback is what lets L4 alter influence and should be a deliberate addition.
 
 **D5. FF targets.** (a) L4 → L2/3 E only; (b) L4 → E and I (feedforward inhibition), same kernel; (c) E and I with separate strengths and widths. **Rec (b)**: ferret/cat L4 drives both; E-only FF gives I cells no shared input and makes E–I noise correlation unrealistic. (c) is one extra parameter for later.
 
@@ -85,7 +86,17 @@ Sub-choices for (c): n_E = n_I = 2 (rec) vs n_I > n_E; k_E, k_I and background b
 
 **D11. Ensemble selection rules (T6).** Candidates: same column; same θ distributed across the map; shared L4 input; assembly partners; random. **Rec: all five, at matched size**, using E2/E3 sizes.
 
-**D12. First extension at T7.** L2/3 → L4 feedback; L4 recurrence; long-range L2/3 iso E→E/E→I (Q3, E4 form). **Rec: long-range L2/3 first** (answers Q3 directly); feedback second.
+**D12. Long-range forms to compare (T7).** Long-range axons are E, so targets are E→E (wEE_lr) and E→I (wIE_lr in our convention; Ben wrote W_EI, read here as E→I). Candidate forms, each as an extra term on L2/3 W:
+- (a) Iso-patchy: Gaussian envelope × orientation tuning (E4 form, κ_lr), dense expected weights.
+- (b) Broad, untuned: Gaussian envelope only (control: what does orientation specificity add?).
+- (c) Patchy in space: periodic patches at the map wavelength (offset annulus or iso-domain mask), sparse per-cell axons.
+- (d) Sparse random long-range cell-to-cell axons with iso bias (cell-level analogue of (a); each cell gets few LR partners).
+- (e) Targets: E only, E and I with the same form, E and I with different forms (e.g. I target broader or untuned).
+**Rec: (a) and (b) first, both target choices, then (d)**; (c) only if (a) cannot give column-specific far influence on a map.
+
+**D13. Long-range parameters to scan (T7), all unknown, none fixed.** Strength wEE_lr; ratio r = wIE_lr/wEE_lr (E4 found the far-iso sign flips at r ≈ 0.5–2.4 depending on gain); extent σ_lr (e.g. 2–8σE, 0.5–2 mm at σE = 250 µm); orientation specificity κ_lr (0–2); for sparse forms, LR partners per cell. **Rec: a grid over wEE_lr × r × σ_lr at two κ_lr values, both gain pairs and both conventions, reporting stability and far iso/ortho influence; then fold in T5 contrast-dependent gains.** S3 can later bound σ_lr and patch spacing from the literature (no fitting). Needs 2D (D1) for patch geometry; a 1D first pass reuses E4.
+
+**D14. Other extensions (T8).** L2/3 → L4 feedback (lets opto reach L4; L4 then changes influence) vs L4 recurrence / E–I. **Rec: feedback first, weak, scanned.**
 
 ## Code plan (for the build session, not now)
 - `src/two_layer.py`: `TwoLayer` holding an L2/3 `CellRing` (reused, not copied) plus L4 positions, θ, F (dense or sparse), C_u. Methods: `influence(convention)` (delegates to L2/3), `noise_cov()`, `tuning(s)`, `stim_response(s, c)` (T5).
