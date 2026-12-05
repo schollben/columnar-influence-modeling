@@ -43,3 +43,13 @@ def test_kappa_zero_and_column_sums():
                  theta=th, kappa={"EE": 0.8, "EI": 0.5, "IE": 0.8, "II": 0.5})
     assert np.allclose(t.M().sum(0), base.M().sum(0))      # total outgoing weight preserved
     assert not np.allclose(t.M(), base.M())
+
+
+def test_per_site_kappa():
+    from sheet_het import orientation_map
+    n, L = 20, 6.0
+    th, _ = orientation_map(n, L, 3.5, rng=1)
+    f = HetFields.isotropic(n)
+    a = HetSheet(1.1, 2.89, 2.89, 2.5, f, f, L=L, n=n, theta=th, kappa={"EE": 0.6})
+    b = HetSheet(1.1, 2.89, 2.89, 2.5, f, f, L=L, n=n, theta=th, kappa={"EE": np.full(n * n, 0.6)})
+    assert np.allclose(a.M(), b.M())

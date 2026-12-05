@@ -113,14 +113,18 @@ class HetSheet:
         q = u ** 2 / (var * a ** 2) + v ** 2 * a ** 2 / var
         return d * np.exp(-q / 2) / (2 * np.pi * var) * self.dx ** 2
 
-    def tuned(self, K: np.ndarray, kappa: float) -> np.ndarray:
-        """Orientation-similarity weighting (S4c): K[i, j] * (1 + kappa cos 2(theta_i - theta_j)),
+    def tuned(self, K: np.ndarray, kappa) -> np.ndarray:
+        """Orientation-similarity weighting (S4c): K[i, j] * (1 + kappa_j cos 2(theta_i - theta_j)),
         each presynaptic column rescaled to keep its original sum (total outgoing weight
-        stays w_KL * d_j). kappa = 0 leaves K unchanged."""
-        if kappa == 0 or self.theta is None:
+        stays w_KL * d_j). kappa: scalar, or one value per presynaptic site (array of n^2 or
+        (n, n)). kappa = 0 leaves K unchanged."""
+        if self.theta is None or np.all(np.asarray(kappa) == 0):
             return K
         th = self.theta.ravel()
-        T = K * (1 + kappa * np.cos(2 * (th[:, None] - th[None, :])))
+        kap = np.asarray(kappa, float)
+        if kap.ndim:
+            kap = kap.ravel()[None, :]          # per presynaptic site (column)
+        T = K * (1 + kap * np.cos(2 * (th[:, None] - th[None, :])))
         return T * (K.sum(0) / T.sum(0))[None, :]
 
     def M(self) -> np.ndarray:
