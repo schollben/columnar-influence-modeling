@@ -38,3 +38,9 @@ Setup: a synthetic map with Λ = 3.5σE (≈ 0.875 mm). The kernel long axis fol
 - One map seed, two random seeds, and four or two weight sets, all at ρ = 1. No weight scan yet.
 - Elongation is aligned to preferred orientation in cortical coordinates. Without retinotopy this is a modeling choice, not a measured anatomy.
 - Stability is computed for τE = τI only.
+
+## Influence vs distance and orientation similarity (`src/s4b_ori_dist.py`, `figures/s4b_ori_dist.png`)
+Setup: the paper's Fig. 4c CD weights at the Fig. 4i low gains (0.23, 0.32) and high gains (0.43, 1.88), on the map-linked sheet (E kernels elongated, α = 2; I kernels isotropic). Targets and recipients with |z| < 0.4, i.e. near pinwheels, are excluded. Every remaining E site is stimulated once. Influence is pooled into bins of distance (50 µm) × |Δθ| (10°). Both conventions are shown; input inside the gain is the rate-injection result × ρE.
+- **Low gain:** facilitating out to about 1.1–1.2σE (≈ 290 µm) at every Δθ, then weakly suppressive. This is the 2D local-criterion failure from S4. Iso-oriented recipients are slightly more facilitating at 50 µm, cross zero earlier (≈ 1.1 vs 1.25σE), and are slightly more suppressed at 1.5–2.5σE.
+- **High gain:** suppressive from ≈ 100 µm outward, with the minimum near 1.2–1.5σE (300–375 µm). The only facilitation is in iso-oriented recipients within 50–100 µm. At 0.5–2.5σE, orthogonal recipients are a little less suppressed than iso-oriented ones. The zero crossing moves out to ≈ 3.7σE.
+- Orientation dependence is weak compared with distance dependence: about 10–20% of the peak influence. It comes only from kernel elongation, because connectivity has no orientation-similarity weighting. The isotropic control (dashed) shows the residual effect of map geometry alone.
