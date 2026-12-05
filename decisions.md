@@ -27,6 +27,7 @@
 | 2026-12-05 | Phase 1 scans use effective parameters a = ρE wEE, b = ρI wII, c = ρEρI wEI wIE, plus σI/σE and τI/τE | det(1−M), E→E influence and all CD criteria depend only on these; gains add no dimension. κ = c/(ab) is gain-invariant |
 | 2026-12-05 | Modularity = Λ* of the equal-time E covariance (Lyapunov) in 0.70–0.98 mm, plus either 2 mm correlation ≥ 0.1 (noise smoothing σn = 50 µm) or amplification ≥ 5 with band-pass ≥ 2; zero-frequency spectrum reported alongside | Measured 0.81–0.86 mm ±15%. An isotropic sheet cannot exceed ~0.2 correlation at 2 mm (J0 envelope), so the data's 0.3 is not usable as a threshold here |
 | 2026-12-05 | σE mapping (130–300 µm) and τI/τE (0.5–4) are scanned, not fixed | S6: whether any isotropic modular set exists depends on σE; oscillatory stability and covariance depend on τI/τE |
+| 2026-12-05 | S4b heterogeneous kernels: per-presynaptic-site anisotropic Gaussians (width, area-preserving aspect, axis, strength), dense LU on 12 sigma_E at dx 0.2; map-linked axis = local preferred orientation, aspect scaled by selectivity | Ben chose random then map-linked; dense solve is exact and fast at 7,200 units; dx 0.2 within 4% of dx 0.1 for isotropic kernels |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.

@@ -1,14 +1,15 @@
 # Status
 
-Last updated: 2026-12-05 (after S5–S6)
+Last updated: 2026-12-05 (after S5–S6 and S4b)
 
 ## Scope
 Theoretical predictions and model exploration only: no data fitting, no GLM (decisions.md, 2026-12-04).
 
 ## Current phase
-Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S4b, S6b (gain trajectories), then S7 (G1).
+Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S6b (gain trajectories), then S7 (G1).
 
 ## Done
+- 2026-12-05: S4b. Heterogeneous anisotropic Gaussian kernels (`src/sheet_het.py`, dense solve; tests). Random heterogeneity: CD becomes a per-target fraction, lost mainly through local suppression (CD 1.00 to 0.68, CD + ISN 1.00 to 0.52 of targets at eta 0.5); near-critical LELI set goes unstable at eta 0.1. Map-linked anisotropy: local E-E influence tracks selectivity (pinwheels most suppressive, domain interiors facilitating); iso-oriented sites more suppressed than orthogonal. `notes/s4b-heterogeneous-2026-12-05.md`.
 - 2026-12-05: S5–S6. Continuum 2D module `src/spectra2d.py` (stability at all k, static vs oscillatory, τI/τE; Lyapunov spontaneous spectra; correlations) with tests; reference-set metrics `src/s5_spectra_reference_sets.py`; coexistence scan over a = ρE wEE, b = ρI wII, c = ρEρI wEI wIE, σI/σE, τI/τE, σE mapping `src/s6_coexistence_scan.py`. Notes: `notes/s5-s6-coexistence-2026-12-05.md`. Findings: every CD point keeps min det(1−M) ≥ 0.55, so zero-frequency modular gain ≤ 3.5×; strong band-pass gain needs Λ* ≥ 3.3–4.3σE, so at σE = 250 µm almost no isotropic set is modular, CD or not; 2 mm correlation is capped at ~0.2 in any isotropic sheet (data 0.3); coexistence only near the oscillatory boundary with slow inhibition at σE = 130 µm (weak). Lead: the same weights can be modular at one gain pair and CD at another (κ = wEIwIE/(wEEwII) is gain-invariant).
 - 2026-12-05: S4. Surveyed published 2D E/I models with code (`notes/s4-survey-2d-models-2026-12-05.md`); none is a drop-in base, so wrote `src/sheet2d.py` (FFT, both opto conventions, tests in `tests/`). Five CD criteria re-checked in 2D (`src/s4_cd_criteria_2d.py`, `notes/s4-2d-port-2026-12-05.md`): CD regime survives but shrinks ~1/3 and shifts to weaker wEE; local suppression is the criterion 2D changes most; the published Fig. 4c example fails it at rho = 1 in 2D.
 - 2026-12-05: S2. Verified bibliography (38 entries, DOIs checked against Crossref/OpenAlex/PMC) in `lit/bibliography.md`; Q1 synthesis in `lit/q1-modularity.md`; candidate parameter ranges for S3 in `lit/parameter-candidates.md`; scoping spectra `src/s2_q1_scoping_spectra.py`. Finding: the published CD set already peaks near 0.96 mm but amplifies weakly (~1.5× power); the LELI set peaks at ~1.9 mm under σE ≈ 250 µm.
@@ -22,7 +23,7 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
 - [ ] S3. Plausible parameter ranges from Gordon Smith's papers (modular wavelength, correlation range, patch spacing, tuning); no lab data, no fitting. Start from `lit/parameter-candidates.md`: confirm each value against its figure/table; fill gaps (adult ferret map spacing, ferret patch spacing, Powell 2025 per-age wavelength); verify the Q2/Q3 references still listed as unverified.
 - [x] S4. Port to a 2D isotropic sheet; re-check the five CD criteria in 2D. Done 2026-12-05.
-- [ ] S4b. (Scope agreed 2026-12-05: random first, then map-linked.) Heterogeneous / anisotropic Gaussian connectivity, random and map-linked; CD criteria per target site. Plan: `notes/s4b-heterogeneous-plan-2026-12-05.md`.
+- [x] S4b. Done 2026-12-05. Heterogeneous / anisotropic Gaussian connectivity, random and map-linked; CD criteria per target site. Plan: `notes/s4b-heterogeneous-plan-2026-12-05.md`.
 - [x] S5. Stability at all spatial frequencies (incl. tau_I/tau_E, oscillatory); modularity measures (k*, peak gain, distance to static vs oscillatory instability). Done 2026-12-05. Chau et al. 2025 analytic cross-check still open.
 - [x] S6. Coexistence scan: CD only, modular only, both, neither, unstable. Done 2026-12-05.
 - [ ] S6b. Gain trajectories: for each weight set (fixed κ), follow Fig. 4i gain pairs and ρ(c) families; is the spontaneous state modular and the evoked state CD? Also noise into E only and the wEI/wIE split.
