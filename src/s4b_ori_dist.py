@@ -1,8 +1,10 @@
 """S4b: single-site E perturbation, E->E influence vs distance AND orientation similarity.
 
 Model: map-linked sheet from s4b_maplinked.py (periodic 12 sigma_E, dx 0.2 sigma_E, synthetic
-map with wavelength 3.5 sigma_E, map seed 7). E kernels elongated along the presynaptic
-preferred orientation, aspect a = 1 + alpha min(|z|, 2)/2 with alpha = 2; I kernels isotropic.
+map with wavelength 3.5 sigma_E, map seed 7). E and I kernels are both elongated along the
+presynaptic site's preferred orientation with the same aspect a = 1 + alpha min(|z|, 2)/2
+(I kernel = the site's E kernel shape scaled by sigma_I/sigma_E, as in a Turing / LELI
+mechanism; Ben, 2026-12-05). Default alpha = 1 (alpha = 2 is also run).
 No orientation-similarity weighting in connectivity. An isotropic control (alpha = 0) is shown
 as dashed lines.
 Weights: paper Fig. 4c CD set (wEE 1.1, wEI = wIE 2.89, wII 2.5, sigma_I/sigma_E 1.5),
@@ -12,7 +14,7 @@ Every remaining E site is perturbed once; E->E influence from all targets is poo
 bins of distance (0.2 sigma_E = 50 um) x |delta theta| (10 deg); colour = mean influence.
 Both conventions: rate injection; input inside the gain = rate injection x rho_E.
 
-Usage: python src/s4b_ori_dist.py -> figures/s4b_ori_dist.png
+Usage: python src/s4b_ori_dist.py -> figures/s4b_ori_dist_a1.png, figures/s4b_ori_dist_a2.png
 """
 from pathlib import Path
 import sys
@@ -26,8 +28,9 @@ from matplotlib.colors import TwoSlopeNorm
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sheet_het import HetFields, HetSheet, orientation_map  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "figures" / "s4b_ori_dist.png"
-L, N, LAMBDA, ALPHA, MAG_MIN = 12.0, 60, 3.5, 2.0, 0.4
+OUT = Path(__file__).resolve().parents[1] / "figures"
+L, N, LAMBDA, MAG_MIN = 12.0, 60, 3.5, 0.4
+ALPHAS = (1.0, 2.0)
 W = (1.1, 2.89, 2.89, 2.5)
 GAINS = {"low gain (0.23, 0.32)": (0.23, 0.32), "high gain (0.43, 1.88)": (0.43, 1.88)}
 DB = np.arange(0.1, 4.11, 0.2)        # distance bin edges (sigma_E); centres on grid distances
@@ -48,7 +51,7 @@ def binned(h, theta, keep, rho):
     return np.where(c > 0, s / np.maximum(c, 1), np.nan), c
 
 
-def main():
+def main(ALPHA):
     theta, mag = orientation_map(N, L, LAMBDA, rng=7)
     keep = (mag >= MAG_MIN).ravel()
     iso = HetFields.isotropic(N)
@@ -56,7 +59,7 @@ def main():
     res = {}
     for lab, rho in GAINS.items():
         for kind, fE in (("aniso", aniso), ("iso", iso)):
-            h = HetSheet(*W, fE, iso, rhoE=rho[0], rhoI=rho[1], L=L, n=N)
+            h = HetSheet(*W, fE, fE, rhoE=rho[0], rhoI=rho[1], L=L, n=N)   # I follows E shape
             lam = h.max_eig()
             assert lam < 1, (lab, kind, lam)
             res[(lab, kind)] = binned(h, theta, keep, rho) + (lam,)
@@ -106,14 +109,15 @@ def main():
         ax.set_ylabel("mean E→E influence (density)", fontsize=7)
         ax.tick_params(labelsize=6)
         ax.legend(fontsize=5.5, frameon=False)
-    fig.suptitle("Single-site E perturbation, paper Fig. 4c CD weights (wEE 1.1, wEI = wIE 2.89, "
-                 "wII 2.5, σI/σE 1.5), 2D sheet with map-linked E-kernel elongation (α = 2); "
+    fig.suptitle(f"Single-site E perturbation, paper Fig. 4c CD weights (wEE 1.1, wEI = wIE 2.89, "
+                 f"wII 2.5, σI/σE 1.5), 2D sheet,\nE and I kernels elongated along each site's preferred orientation (α = {ALPHA:g}, I = 1.5× wider copy of E); "
                  f"pinwheels (|z| < {MAG_MIN}) excluded; black = zero contour", fontsize=8.5)
     fig.text(0.01, 0.005, "White bins: no site pairs (at 50 µm, neighbours on a smooth map are never "
              "near-orthogonal).", fontsize=6.5)
     fig.tight_layout()
-    fig.savefig(OUT, dpi=200)
+    fig.savefig(OUT / f"s4b_ori_dist_a{ALPHA:g}.png", dpi=200)
 
 
 if __name__ == "__main__":
-    main()
+    for a in ALPHAS:
+        main(a)
