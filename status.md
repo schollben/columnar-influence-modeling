@@ -23,7 +23,7 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - 2026-12-04: Wrote the project plan doc and created this folder.
 
 ## Next sessions, in order
-- [ ] T0 two-layer build (after Ben settles D3, D4, D5): `src/two_layer.py` on a new 2D `CellSheet`, tests for the one-layer identity and covariance. See `notes/two-layer-plan-2026-12-05.md`.
+- [ ] T0 two-layer build (after Ben settles D4, D5, D15): `src/two_layer.py` on a new 2D `CellSheet`, tests for the one-layer identity and covariance. See `notes/two-layer-plan-2026-12-05.md`.
 - [ ] E6. Ensembles on the cell-level ring (co-located members vs non-members), contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
 - [x] S1. Import the published model code, Python 3.12 environment, reproduce Fig. 4 and 5, record parameters. Done 2026-12-04.
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
@@ -37,4 +37,4 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - [ ] S7. Gate G1 review.
 
 ## Blockers and needs from Ben
-- Two-layer decisions D3, D4, D5 (L4 card) before T0 (D1, D10 settled 2026-12-06) (D6–D9, D11–D14 later), in `notes/two-layer-plan-2026-12-05.md`.
+- Two-layer decisions D4 (feedback), D5 (FF targets), D15 (L4 weights) before T0 (D1, D3, D10 settled 2026-12-06) (D6–D9, D11–D14 later), in `notes/two-layer-plan-2026-12-05.md`.
