@@ -1,6 +1,6 @@
 # Two-layer (L4 → L2/3) cell-level rate network: staged plan (2026-12-05)
 
-Status: plan only, no code. D1 (2D sheet from T0), D2 (cell-level network) and D10 (fixed gains, then SSN at T5) settled by Ben. D3–D9, D11–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
+Status: plan only, no code. D1 (2D sheet from T0), D2 (cell-level network), D3 (recurrent E–I L4) and D10 (fixed gains, then SSN at T5) settled by Ben. D4–D9, D11–D15 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
 
 ## Why
 E5 and S4c showed the limit of the one-layer models: orientation selectivity, functional coupling (noise correlation) and connectivity all come from the same W, so they cannot be varied separately. In E5, shared input had to be added by hand (assembly labels). Proposal: an L4-like feedforward layer supplies tuning and shared noisy input; L2/3 recurrence supplies CD and specific E–E coupling. Each factor gets its own parameter, and the linear-response tools (`cell_ring.py`, `sheet2d.py`) still apply.
@@ -46,7 +46,7 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 
 | Stage | Adds | Test / check | Readouts | Decisions |
 | --- | --- | --- | --- | --- |
-| T0 | L4 = independent noise sources, untuned; F = Gaussian, dense expected weights; L2/3 = 2D cell sheet (E5 cell model on the S4b orientation map) with tuned recurrence (κ ~ Beta(3, 2)) | Influence identical to the one-layer 2D cell sheet (1e-10); 1D limit matches `cell_ring`; cell average = kernel-field version; covariance formula vs simulated SDE | Noise correlation vs Δx with and without recurrence | D3, D4, D5 |
+| T0 | L4 = recurrent E–I cell layer (D3), untuned, private noise, own fixed gains; F = Gaussian, dense expected weights; L2/3 = 2D cell sheet (E5 cell model on the S4b orientation map) with tuned recurrence (κ ~ Beta(3, 2)) | Influence identical to the one-layer 2D cell sheet (1e-10); 1D limit matches `cell_ring`; cell average = kernel-field version; covariance formula vs simulated SDE | Noise correlation vs Δx with and without recurrence | D4, D5, D15 |
 | T1 | Tuned L4 (θ per L4 cell, map or jitter), orientation-specific F (κ_F); stimulus = oriented grating, linear | Untuned F reproduces T0; realized L2/3 OSI and preferred θ vs assigned θ | OSI distribution, θ_pref(L2/3) vs θ_assigned; tuning ↔ influence (should equal E5 A) | D6, D7 |
 | T2 | Sparse FF: each L2/3 cell gets K L4 inputs; private L4 noise | K → ∞ recovers T1; shared-input fraction vs measured noise corr | Noise corr vs Δx, Δθ, and vs shared-input fraction; influence vs noise corr (expect flat, as E5 C) | D8 |
 | T3 | CD readouts in the two-layer net: per-target CD criteria (S4b style), both sets, both gains, both conventions | Matches one-layer (identity) | CD fraction, influence vs distance, vs Δθ, vs noise corr, vs signal corr | none (check) |
@@ -61,7 +61,9 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 
 **D2. Representation. Settled (Ben, 2026-12-05): cell-level network.** Kernel field only as a test of the cell average.
 
-**D3. L4 composition at start.** (a) L4 = independent noisy rate sources (no L4 recurrence, E only); (b) L4 E+I with its own recurrence; (c) L4 E only with a global shared fluctuation. **Rec (a)**: simplest; L4 recurrence only reshapes C_u, which (a) can mimic by choosing C_u directly. (b) at T8 if needed.
+**D3. L4 composition. Settled (Ben, 2026-12-06): (b) L4 is a recurrent E–I cell layer from T0.** With no feedback the identity still holds: L4 only sets C_u = (1 − G₄W₄)⁻¹G₄D₄G₄(1 − G₄W₄)⁻ᵀ and ū(s). L4 recurrence matters for influence only once feedback (T8) or drive-dependent gains (T5) are on.
+
+**D15. L4 recurrent weights and gains (new, from D3).** (a) Same weights as the L2/3 set in use; (b) weaker, non-ISN set with the same σI/σE = 1.5 and widths (e.g. all w scaled so max eigenvalue ≈ 0.3–0.5 at the L4 gains), scanned; (c) LELI-like (Fig. 4b) for broad shared input. L4 gains fixed (ρ = 1 or the low pair) until T5. L4 output tuning: κ ~ Beta(3, 2) per cell as in L2/3 (standing rule extended) or untuned at T0. **Rec (b), untuned at T0, Beta(3, 2) from T1**: L4 recurrence then shapes the spatial and orientation structure of shared input without its own CD, so L2/3 effects are not confounded; (a) and (c) as comparisons.
 
 **D4. Feedback L2/3 → L4.** (a) none; (b) weak, added at T8. **Rec (a) now, (b) at T8**: with no feedback, L2/3 perturbations cannot reach L4 and the identity holds exactly; feedback is what lets L4 alter influence and should be a deliberate addition.
 
