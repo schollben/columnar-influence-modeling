@@ -41,6 +41,7 @@
 | 2026-12-06 | Two-layer nonlinearity (D10): linear at fixed Fig. 4i gain pairs for T0–T4; per-cell power law r = k[u]₊², gains from the fixed point set by L4 drive, at T5 | Ben (decision card); at fixed gains L4 cannot change influence, so early stages isolate tuning and coupling |
 | 2026-12-06 | Two-layer geometry (D1): 2D cell sheet from T0 (12σE periodic square, orientation map, ~9k L2/3 cells, dense solves) | Ben (decision card); follows the all-new-work-is-2D rule |
 | 2026-12-06 | Two-layer L4 (D3): recurrent E–I cell layer from T0 | Ben (decision card) |
+| 2026-12-06 | Two-layer L4 noise is parametrised by q = shared (L4) / private input variance at an L2/3 cell (before L2/3 recurrence), not by per-cell σ4 | With dense F and equal per-cell noise, q = 0.003 and L4 is invisible; q is the meaningful quantity until sparse FF (T2) sets it via convergence |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.

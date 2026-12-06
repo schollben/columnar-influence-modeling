@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-05 (two-layer plan)
+Last updated: 2026-12-06 (two-layer T0)
 
 ## Scope
 Theoretical predictions and model exploration only: no data fitting, no GLM (decisions.md, 2026-12-04).
@@ -9,6 +9,7 @@ Theoretical predictions and model exploration only: no data fitting, no GLM (dec
 Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S6b (gain trajectories), then S7 (G1).
 
 ## Done
+- 2026-12-06: T0 two-layer 2D cell network (`src/cell_sheet.py`, `src/two_layer.py`, tests, `src/t0_two_layer_noise.py`, `notes/t0-two-layer-2026-12-06.md`), on the recommended D4/D5/D15 options pending Ben. Influence is independent of L4 (tested). L2/3 CD recurrence cancels most smooth shared input (shared variance 6–34% at equal input) and turns it into centre–surround noise correlation (negative at 2–4σE). Smooth shared input does not dissociate noise correlation from influence; that needs sparse or differently tuned FF (T1–T2).
 - 2026-12-05: Two-layer network plan (no code). `notes/two-layer-plan-2026-12-05.md`: L4 → L2/3 cell-level rate network, stages T0–T8, decisions D1–D14. Key identity: without L2/3 → L4 feedback and at fixed gains, influence is independent of L4; L4 sets tuning and shared-input noise correlation only, and reaches influence through gains (T5) or feedback (T8).
 - 2026-12-05: S4c (exploratory, ahead of G1, Ben's OK). Orientation-similarity blob connectivity (Gaussian × (1 + κ cos 2Δθ), column-normalised) on the map sheet; Fig. 4c weights, low/high gain. Similarity now matters as much as distance; its sign depends on I-output tuning: E-only tuning spares iso and suppresses ortho, E+I tuning gives feature-specific suppression of iso. `notes/s4c-blobs-2026-12-05.md`.
 - 2026-12-05: E5. Cell-level ring `src/cell_ring.py` (per-cell θ on a 1D map, κ ~ Beta(3,2) for E and I outputs, assemblies with specific E→E or shared input; tests). `src/e5_coupling_vs_similarity.py`, `notes/e5-cell-ring-2026-12-05.md`. Tuned outputs give feature-specific suppression (similar cells suppressed) in ISN+CD and 4c at high gain; specific E→E coupling makes influence follow noise correlation; shared input raises noise correlation without changing influence.
@@ -23,7 +24,8 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - 2026-12-04: Wrote the project plan doc and created this folder.
 
 ## Next sessions, in order
-- [ ] T0 two-layer build (after Ben settles D4, D5, D15): `src/two_layer.py` on a new 2D `CellSheet`, tests for the one-layer identity and covariance. See `notes/two-layer-plan-2026-12-05.md`.
+- [x] T0 two-layer build. Done 2026-12-06 on recommended D4/D5/D15; rerun if Ben chooses otherwise.
+- [ ] T1: tuned L4 and orientation-specific FF (κF scan); needs D6, D7.
 - [ ] E6. Ensembles on the cell-level ring (co-located members vs non-members), contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
 - [x] S1. Import the published model code, Python 3.12 environment, reproduce Fig. 4 and 5, record parameters. Done 2026-12-04.
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
@@ -37,4 +39,4 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 - [ ] S7. Gate G1 review.
 
 ## Blockers and needs from Ben
-- Two-layer decisions D4 (feedback), D5 (FF targets), D15 (L4 weights) before T0 (D1, D3, D10 settled 2026-12-06) (D6–D9, D11–D14 later), in `notes/two-layer-plan-2026-12-05.md`.
+- Two-layer decisions D4 (feedback), D5 (FF targets), D15 (L4 weights) (cards posted; T0 ran on the recommendations), then D6, D7 for T1. See `notes/two-layer-plan-2026-12-05.md`.
