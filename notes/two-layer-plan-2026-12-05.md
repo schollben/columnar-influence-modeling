@@ -1,6 +1,6 @@
 # Two-layer (L4 → L2/3) cell-level rate network: staged plan (2026-12-05)
 
-Status: plan only, no code. D2 (cell-level network) and D10 (fixed gains, then SSN at T5) settled by Ben. D1, D3–D9, D11–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
+Status: plan only, no code. D1 (2D sheet from T0), D2 (cell-level network) and D10 (fixed gains, then SSN at T5) settled by Ben. D3–D9, D11–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
 
 ## Why
 E5 and S4c showed the limit of the one-layer models: orientation selectivity, functional coupling (noise correlation) and connectivity all come from the same W, so they cannot be varied separately. In E5, shared input had to be added by hand (assembly labels). Proposal: an L4-like feedforward layer supplies tuning and shared noisy input; L2/3 recurrence supplies CD and specific E–E coupling. Each factor gets its own parameter, and the linear-response tools (`cell_ring.py`, `sheet2d.py`) still apply.
@@ -46,7 +46,7 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 
 | Stage | Adds | Test / check | Readouts | Decisions |
 | --- | --- | --- | --- | --- |
-| T0 | L4 = independent noise sources, untuned; F = Gaussian, dense expected weights; L2/3 = E5 cell ring with tuned recurrence (κ ~ Beta(3, 2)) | Influence identical to one-layer `cell_ring` (1e-10); cell average = kernel-field version; covariance formula vs simulated SDE | Noise correlation vs Δx with and without recurrence | D1, D3, D4, D5 |
+| T0 | L4 = independent noise sources, untuned; F = Gaussian, dense expected weights; L2/3 = 2D cell sheet (E5 cell model on the S4b orientation map) with tuned recurrence (κ ~ Beta(3, 2)) | Influence identical to the one-layer 2D cell sheet (1e-10); 1D limit matches `cell_ring`; cell average = kernel-field version; covariance formula vs simulated SDE | Noise correlation vs Δx with and without recurrence | D3, D4, D5 |
 | T1 | Tuned L4 (θ per L4 cell, map or jitter), orientation-specific F (κ_F); stimulus = oriented grating, linear | Untuned F reproduces T0; realized L2/3 OSI and preferred θ vs assigned θ | OSI distribution, θ_pref(L2/3) vs θ_assigned; tuning ↔ influence (should equal E5 A) | D6, D7 |
 | T2 | Sparse FF: each L2/3 cell gets K L4 inputs; private L4 noise | K → ∞ recovers T1; shared-input fraction vs measured noise corr | Noise corr vs Δx, Δθ, and vs shared-input fraction; influence vs noise corr (expect flat, as E5 C) | D8 |
 | T3 | CD readouts in the two-layer net: per-target CD criteria (S4b style), both sets, both gains, both conventions | Matches one-layer (identity) | CD fraction, influence vs distance, vs Δθ, vs noise corr, vs signal corr | none (check) |
@@ -57,7 +57,7 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 | T8 | Optional, one at a time: L2/3 → L4 feedback; L4 recurrence / E–I | Each reduces to prior stage when off | | D14 |
 
 ## Decision points (open; recommendation in bold)
-**D1. Geometry for T0–T4.** (a) 1D cell ring, extending `cell_ring.py`; (b) small 2D cell sheet (~12σE square, ~10k L2/3 cells); (c) 1D now, 2D port before T5. **Rec (c)**: 1D is instant and directly comparable to E5; the identity and dissociation results do not depend on dimension. 2D before contrast/ensembles, where geometry matters (CLAUDE.md: new work is 2D).
+**D1. Geometry for T0–T4. Settled (Ben, 2026-12-06): (b) 2D cell sheet from T0.** Options were (a) 1D cell ring, extending `cell_ring.py`; (b) small 2D cell sheet (~12σE square, ~10k L2/3 cells); (c) 1D now, 2D port before T5. **Rec (c)**: 1D is instant and directly comparable to E5; the identity and dissociation results do not depend on dimension. 2D before contrast/ensembles, where geometry matters (CLAUDE.md: new work is 2D).
 
 **D2. Representation. Settled (Ben, 2026-12-05): cell-level network.** Kernel field only as a test of the cell average.
 
@@ -94,16 +94,16 @@ Sub-choices for (c): n_E = n_I = 2 (rec) vs n_I > n_E; k_E, k_I and background b
 - (e) Targets: E only, E and I with the same form, E and I with different forms (e.g. I target broader or untuned).
 **Rec: (a) and (b) first, both target choices, then (d)**; (c) only if (a) cannot give column-specific far influence on a map.
 
-**D13. Long-range parameters to scan (T7), all unknown, none fixed.** Strength wEE_lr; ratio r = wIE_lr/wEE_lr (E4 found the far-iso sign flips at r ≈ 0.5–2.4 depending on gain); extent σ_lr (e.g. 2–8σE, 0.5–2 mm at σE = 250 µm); orientation specificity κ_lr (0–2); for sparse forms, LR partners per cell. **Rec: a grid over wEE_lr × r × σ_lr at two κ_lr values, both gain pairs and both conventions, reporting stability and far iso/ortho influence; then fold in T5 contrast-dependent gains.** S3 can later bound σ_lr and patch spacing from the literature (no fitting). Needs 2D (D1) for patch geometry; a 1D first pass reuses E4.
+**D13. Long-range parameters to scan (T7), all unknown, none fixed.** Strength wEE_lr; ratio r = wIE_lr/wEE_lr (E4 found the far-iso sign flips at r ≈ 0.5–2.4 depending on gain); extent σ_lr (e.g. 2–8σE, 0.5–2 mm at σE = 250 µm); orientation specificity κ_lr (0–2); for sparse forms, LR partners per cell. **Rec: a grid over wEE_lr × r × σ_lr at two κ_lr values, both gain pairs and both conventions, reporting stability and far iso/ortho influence; then fold in T5 contrast-dependent gains.** S3 can later bound σ_lr and patch spacing from the literature (no fitting). 2D from T0 (D1), so patch geometry is available directly.
 
 **D14. Other extensions (T8).** L2/3 → L4 feedback (lets opto reach L4; L4 then changes influence) vs L4 recurrence / E–I. **Rec: feedback first, weak, scanned.**
 
 ## Code plan (for the build session, not now)
-- `src/two_layer.py`: `TwoLayer` holding an L2/3 `CellRing` (reused, not copied) plus L4 positions, θ, F (dense or sparse), C_u. Methods: `influence(convention)` (delegates to L2/3), `noise_cov()`, `tuning(s)`, `stim_response(s, c)` (T5).
+- `src/two_layer.py`: `TwoLayer` holding an L2/3 `CellSheet` (2D, generalising `CellRing`) plus L4 positions, θ, F (dense or sparse), C_u. Methods: `influence(convention)` (delegates to L2/3), `noise_cov()`, `tuning(s)`, `stim_response(s, c)` (T5).
 - `src/two_layer_field.py`: kernel-field counterpart (FFT over x, Fourier modes over θ), mean-field check.
 - `tests/test_two_layer.py`: identity with one-layer, dense-sparse limit, covariance vs SDE, kernel = cell average.
 - Scripts `src/t0_…` to `src/t7_…`, figures named after scripts, notes per stage.
-- Size: 1D ring 120 positions × (8 E + 2 I) L2/3, × 8 L4 cells: ~2k cells, dense, seconds. E5 found sparse W unstable with 2 I cells per site; use ≥ 4 I per site if W is made sparse.
+- Geometry (D1): 2D periodic sheet, 12σE square (3 mm at σE = 250 µm, ~3.4 map periods), orientation map from `sheet_het.orientation_map`. Start at 30 × 30 positions (dx 0.4σE) × (8 E + 2 I) = 9,000 L2/3 cells and 8 L4 cells per position = 7,200 L4 cells. Dense W 9k × 9k ≈ 0.65 GB float64, LU ~10–60 s on a workstation; F sparse. Check dx 0.4 vs 0.3 on the cell average against `sheet2d` (FFT). New class `CellSheet` (2D generalisation of `CellRing`, shared weight code) rather than extending the ring. E5 found sparse W unstable with 2 I cells per site; use ≥ 4 I per site if W is made sparse.
 
 ## What would count as a result
 - T2: noise correlation varies at fixed Δx, Δθ with shared-input fraction, while influence does not (dissociation, now mechanistic).
