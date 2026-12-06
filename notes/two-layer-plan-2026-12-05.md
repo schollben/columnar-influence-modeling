@@ -1,6 +1,6 @@
 # Two-layer (L4 → L2/3) cell-level rate network: staged plan (2026-12-05)
 
-Status: plan only, no code. D2 settled by Ben (cell-level network). D1, D3–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
+Status: plan only, no code. D2 (cell-level network) and D10 (fixed gains, then SSN at T5) settled by Ben. D1, D3–D9, D11–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
 
 ## Why
 E5 and S4c showed the limit of the one-layer models: orientation selectivity, functional coupling (noise correlation) and connectivity all come from the same W, so they cannot be varied separately. In E5, shared input had to be added by hand (assembly labels). Proposal: an L4-like feedforward layer supplies tuning and shared noisy input; L2/3 recurrence supplies CD and specific E–E coupling. Each factor gets its own parameter, and the linear-response tools (`cell_ring.py`, `sheet2d.py`) still apply.
@@ -75,7 +75,7 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 
 **D9. Assemblies vs shared input.** (a) assemblies independent of L4 input (E5 B); (b) assemblies = cells sharing L4 input ("like input, like connect"); (c) run both as conditions. **Rec (c)**: (a) vs (b) is the dissociation test; (b) is the mouse finding (Ko et al. 2011, Cossell et al. 2015; unverified here, to add to `lit/` before use).
 
-**D10. Nonlinearity and gain.** This decides when L4 can affect influence (identity above: only through G). Options:
+**D10. Nonlinearity and gain. Settled (Ben, 2026-12-06): (a) fixed Fig. 4i gain pairs for T0–T4, then (c) per-cell power law n = 2 at T5.** This decides when L4 can affect influence (identity above: only through G). Options:
 - (a) Linear, fixed gain pairs per population (Fig. 4i low (0.23, 0.32), high (0.43, 1.88)). Continuity with S4–E5; L4 cannot change influence.
 - (b) Linear, per-cell gains drawn around those pairs (e.g. log-normal, CV 0.3–0.5), uncorrelated with tuning. Tests whether gain heterogeneity alone breaks CD per target, before any fixed point.
 - (c) Supralinear power law per cell, r = k[u]₊ⁿ, n = 2 (SSN; Ahmadian, Rubin & Miller 2013, Rubin et al. 2015, unverified here). Gain ρ_i = n k^{1/n} r_i^{(n−1)/n} = 2√(k r_i) comes from the fixed point. L4 drive sets contrast; I gain rises faster than E with drive, the trend Fig. 4i assumes. Per-cell gains then follow each cell's drive, so they depend on stimulus orientation: cells near the stimulus orientation have higher gain, so **influence becomes stimulus-dependent through tuning**, the T5 question. In simulation, opsin input enters before f, so input-inside-the-gain is automatic; rate injection is still computed from the linearisation and reported.
