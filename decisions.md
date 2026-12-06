@@ -38,6 +38,7 @@
 | 2026-12-05 | Two-layer track: L4 → L2/3 network, optogenetic perturbation in L2/3 only; built simplest first, one component per stage (T0–T7) | Ben; separates tuning, functional coupling and connectivity, each with its own parameter |
 | 2026-12-05 | Two-layer model is cell-level (individual cells, per-cell FF inputs); kernel field only as a test | Ben: shared input from sparse feedforward overlap and per-cell heterogeneity exist only at cell level |
 | 2026-12-05 | Long-range connectivity: forms (iso-patchy, broad, sparse cell-level) and strength, extent, E→E vs E→I ratio are scanned, not fixed | Ben: strength and extent of long-range E→E and E→I are unknown |
+| 2026-12-06 | Two-layer nonlinearity (D10): linear at fixed Fig. 4i gain pairs for T0–T4; per-cell power law r = k[u]₊², gains from the fixed point set by L4 drive, at T5 | Ben (decision card); at fixed gains L4 cannot change influence, so early stages isolate tuning and coupling |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
