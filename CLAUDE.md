@@ -9,7 +9,7 @@ Follow-up modeling project to the paper "Single-cell optogenetic perturbations r
 
 ## How to work here
 - Start every session by reading `status.md` (where things stand, next task) and `decisions.md`; `plan.md` has the phases and gates.
-- Take one task per session. End by updating `status.md` (done, next, blockers) and logging any choice in `decisions.md` with its reason.
+- Take one task per session. Each simulation stage (e.g. two-layer T1, T2, ...) gets its own thread (Ben, 2026-12-07); do not start the next stage in the same thread. End by updating `status.md` (done, next, blockers) and logging any choice in `decisions.md` with its reason.
 - Cheap before expensive: analytic, then rate models, then spiking. Do not start a phase before its gate passes.
 - Every figure is reproduced by a script or notebook in this folder; save it to `figures/` named after that script.
 - Citations go in `lit/` only once checked against the source; mark anything unverified.

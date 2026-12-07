@@ -42,6 +42,10 @@
 | 2026-12-06 | Two-layer geometry (D1): 2D cell sheet from T0 (12σE periodic square, orientation map, ~9k L2/3 cells, dense solves) | Ben (decision card); follows the all-new-work-is-2D rule |
 | 2026-12-06 | Two-layer L4 (D3): recurrent E–I cell layer from T0 | Ben (decision card) |
 | 2026-12-06 | Two-layer L4 noise is parametrised by q = shared (L4) / private input variance at an L2/3 cell (before L2/3 recurrence), not by per-cell σ4 | With dense F and equal per-cell noise, q = 0.003 and L4 is invisible; q is the meaningful quantity until sparse FF (T2) sets it via convergence |
+| 2026-12-07 | Two-layer D4: no L2/3 → L4 feedback until T8 | Ben (decision card) |
+| 2026-12-07 | Two-layer D5: L4 projects to L2/3 E cells only (no feedforward inhibition) | Ben (decision card) |
+| 2026-12-07 | Two-layer D15: L4 recurrent weights and gains = the L2/3 set in use (CD 4c or ISN+CD, same gain pair); L4 untuned at T0 | Ben (decision card) |
+| 2026-12-07 | Each simulation stage (two-layer T1 onward) runs in its own thread | Ben |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.

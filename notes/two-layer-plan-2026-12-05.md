@@ -1,6 +1,6 @@
 # Two-layer (L4 → L2/3) cell-level rate network: staged plan (2026-12-05)
 
-Status: plan only, no code. D1 (2D sheet from T0), D2 (cell-level network), D3 (recurrent E–I L4) and D10 (fixed gains, then SSN at T5) settled by Ben. D4–D9, D11–D15 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
+Status: plan only, no code. D1 (2D sheet from T0), D2 (cell-level network), D3 (recurrent E–I L4), D4 (no feedback until T8), D5 (L4 → L2/3 E only), D10 (fixed gains, then SSN at T5) and D15 (L4 weights and gains = L2/3 set) settled by Ben. D6–D9, D11–D14 are open for Ben; recommendations are marked but not adopted. Settled constraints are listed first and are not re-opened.
 
 ## Why
 E5 and S4c showed the limit of the one-layer models: orientation selectivity, functional coupling (noise correlation) and connectivity all come from the same W, so they cannot be varied separately. In E5, shared input had to be added by hand (assembly labels). Proposal: an L4-like feedforward layer supplies tuning and shared noisy input; L2/3 recurrence supplies CD and specific E–E coupling. Each factor gets its own parameter, and the linear-response tools (`cell_ring.py`, `sheet2d.py`) still apply.
@@ -41,7 +41,7 @@ So: tuning ← (F, W); functional coupling ← (F-overlap, W); influence ← (W,
 
 The two are linked: with dense expected weights the cell average equals the kernel field (already tested for `cell_ring.py` at κ = 0). Ben chose the cell-level network (D2).
 
-## Stages (one component per stage)
+## Stages (one component per stage; each stage in its own thread, Ben 2026-12-07)
 Each stage: what is added, the test that must pass, the figure, and the decisions it needs. Gains fixed at the Fig. 4i pairs until T5. Targets are L2/3 E cells; I targets at T6.
 
 | Stage | Adds | Test / check | Readouts | Decisions |
@@ -63,11 +63,11 @@ Each stage: what is added, the test that must pass, the figure, and the decision
 
 **D3. L4 composition. Settled (Ben, 2026-12-06): (b) L4 is a recurrent E–I cell layer from T0.** With no feedback the identity still holds: L4 only sets C_u = (1 − G₄W₄)⁻¹G₄D₄G₄(1 − G₄W₄)⁻ᵀ and ū(s). L4 recurrence matters for influence only once feedback (T8) or drive-dependent gains (T5) are on.
 
-**D15. L4 recurrent weights and gains (new, from D3).** (a) Same weights as the L2/3 set in use; (b) weaker, non-ISN set with the same σI/σE = 1.5 and widths (e.g. all w scaled so max eigenvalue ≈ 0.3–0.5 at the L4 gains), scanned; (c) LELI-like (Fig. 4b) for broad shared input. L4 gains fixed (ρ = 1 or the low pair) until T5. L4 output tuning: κ ~ Beta(3, 2) per cell as in L2/3 (standing rule extended) or untuned at T0. **Rec (b), untuned at T0, Beta(3, 2) from T1**: L4 recurrence then shapes the spatial and orientation structure of shared input without its own CD, so L2/3 effects are not confounded; (a) and (c) as comparisons.
+**D15. L4 recurrent weights and gains (new, from D3). Settled (Ben, 2026-12-07): (a) same weights and gains as the L2/3 set in use; L4 untuned at T0.** (a) Same weights as the L2/3 set in use; (b) weaker, non-ISN set with the same σI/σE = 1.5 and widths (e.g. all w scaled so max eigenvalue ≈ 0.3–0.5 at the L4 gains), scanned; (c) LELI-like (Fig. 4b) for broad shared input. L4 gains fixed (ρ = 1 or the low pair) until T5. L4 output tuning: κ ~ Beta(3, 2) per cell as in L2/3 (standing rule extended) or untuned at T0. **Rec (b), untuned at T0, Beta(3, 2) from T1**: L4 recurrence then shapes the spatial and orientation structure of shared input without its own CD, so L2/3 effects are not confounded; (a) and (c) as comparisons.
 
-**D4. Feedback L2/3 → L4.** (a) none; (b) weak, added at T8. **Rec (a) now, (b) at T8**: with no feedback, L2/3 perturbations cannot reach L4 and the identity holds exactly; feedback is what lets L4 alter influence and should be a deliberate addition.
+**D4. Feedback L2/3 → L4. Settled (Ben, 2026-12-07): none until T8.** (a) none; (b) weak, added at T8. **Rec (a) now, (b) at T8**: with no feedback, L2/3 perturbations cannot reach L4 and the identity holds exactly; feedback is what lets L4 alter influence and should be a deliberate addition.
 
-**D5. FF targets.** (a) L4 → L2/3 E only; (b) L4 → E and I (feedforward inhibition), same kernel; (c) E and I with separate strengths and widths. **Rec (b)**: ferret/cat L4 drives both; E-only FF gives I cells no shared input and makes E–I noise correlation unrealistic. (c) is one extra parameter for later.
+**D5. FF targets. Settled (Ben, 2026-12-07): (a) L4 → L2/3 E only.** (a) L4 → L2/3 E only; (b) L4 → E and I (feedforward inhibition), same kernel; (c) E and I with separate strengths and widths. **Rec (b)**: ferret/cat L4 drives both; E-only FF gives I cells no shared input and makes E–I noise correlation unrealistic. (c) is one extra parameter for later.
 
 **D6. How L2/3 tuning arises.** (a) Assigned θ per L2/3 cell (map + jitter, as E5); F picks L4 inputs biased to similar θ (κ_F); measure realized tuning. (b) L2/3 θ emerges only from its sampled L4 inputs (no assigned θ); recurrence uses realized θ. **Rec (a)**: keeps the E5 map and κ draws; (b) is closer to biology but couples tuning to sparse sampling noise. Could add (b) as a T2 variant.
 
