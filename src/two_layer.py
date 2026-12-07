@@ -3,6 +3,9 @@
 Settled: cell-level (D2), 2D from T0 (D1), recurrent E-I L4 (D3), fixed gains until T5 (D10),
 optogenetic input in L2/3 only. No feedback until T8 (D4, Ben 2026-12-07: wB = 0). L4 projects to L2/3 E only (D5, Ben 2026-12-07; wFI = 0).
 L4 recurrent weights and gains = the L2/3 set in use (D15, Ben 2026-12-07); L4 untuned at T0.
+T1 (D6, D7, Ben 2026-12-07): L4 tuned (theta = map + jitter, kappa ~ Beta(3, 2), thalamic drive tuned with the
+same kappa); F purely spatial (kappaF = 0, width sigmaF scanned); L2/3 E cells inherit the preferred
+orientation of their L4 input (inherit_theta), which their recurrence then uses.
 
 Both layers are CellSheets on the same Grid (same orientation map). Full linear system, states
 (r23, r4), gains G = diag(G23, G4):
@@ -137,6 +140,48 @@ class TwoLayer:
         C_shared = sig4 ** 2 * Y @ Y.T
         C_private = sig23 ** 2 * Arows @ Arows.T
         return {"C": C_shared + C_private, "C_shared": C_shared, "C_private": C_private}
+
+    # ---- tuning (T1) ---------------------------------------------------------------------
+    def tuning(self, kin=None) -> dict:
+        """Linear mean responses to a grating at orientation s (T1).
+        Thalamic drive to L4 cell j (E and I): h_j(s) = 1 + kin_j cos 2(theta4_j - s), kin default = L4 kappa.
+        Every response is m + Re(z exp(-2is)) (linear model: harmonics 0 and 2 only).
+        Returns (m, z) for L4 rates, L2/3 FF input F u, and L2/3 rates A23 G23 F u; preferred
+        orientation = angle(z)/2 mod pi, modulation depth = |z|/m."""
+        b, a = self.l4, self.l23
+        kin = b.kappa if kin is None else np.broadcast_to(kin, (b.N,))
+        H = np.stack([np.ones(b.N), kin * np.exp(2j * b.theta)], 1)
+        u = sl.lu_solve(b.lu(), b.gains[:, None] * H)                    # (1 - M4)^-1 G4 h
+        ff = self.F() @ u
+        r = sl.lu_solve(a.lu(), a.gains[:, None] * ff)
+        return {k: (v[:, 0].real, v[:, 1]) for k, v in (("L4", u), ("ff", ff), ("L23", r))}
+
+    def inherit_theta(self, kin=None):
+        """D6 (Ben, 2026-12-07): L2/3 E cells take the preferred orientation of their L4 input;
+        L2/3 recurrence then uses it. L2/3 I cells get no FF (D5) and keep map + jitter."""
+        z = self.tuning(kin)["ff"][1]
+        E = self.l23.is_E
+        th = self.l23.theta.copy()
+        th[E] = (np.angle(z[E]) / 2) % np.pi
+        self.l23.theta = th
+        self.l23._c.clear()
+        return th
+
+    def home_column_fraction(self, half_width_deg: float = 22.5) -> dict:
+        """Per L2/3 E cell, share of its FF weight (untuned F) from L4 E cells whose map orientation
+        is within +-half_width of the home site's map orientation ('same column'; chance = 2 hw/180
+        for a uniform map), and the orientation coherence |sum_j F_ij exp(2i theta_map_j)| / sum_j F_ij."""
+        a, b, g = self.l23, self.l4, self.l23.grid
+        E4 = b.is_E
+        F = self.F()[np.ix_(a.is_E, E4)]
+        th_i = g.theta_site[a.site[a.is_E]]
+        th_j = g.theta_site[b.site[E4]]
+        d = np.abs(th_i[:, None] - th_j[None, :]) % np.pi
+        d = np.minimum(d, np.pi - d)
+        tot = F.sum(1)
+        same = (F * (d <= np.radians(half_width_deg))).sum(1) / tot
+        coh = np.abs(F @ np.exp(2j * th_j)) / tot
+        return {"same": same, "coherence": coh}
 
     @staticmethod
     def corr(C: np.ndarray) -> np.ndarray:

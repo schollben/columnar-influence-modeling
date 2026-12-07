@@ -95,3 +95,41 @@ def test_noise_cov_sub_matches_full():
         full, sub = t.noise_cov(0.8, 1.2, rec), t.noise_cov_sub(cells, 0.8, 1.2, rec)
         for k in ("C", "C_shared", "C_private"):
             assert np.allclose(sub[k], full[k][np.ix_(cells, cells)], atol=1e-10)
+
+
+# ---- T1 ---------------------------------------------------------------------------------
+def test_tuning_harmonics_equal_direct_solve():
+    t = small(gains="high", kappa4=(3.0, 2.0), sigmaF=0.6)
+    tu = t.tuning()
+    b, a = t.l4, t.l23
+    for s in (0.0, 0.4, 1.3, 2.9):
+        h = 1 + b.kappa * np.cos(2 * (b.theta - s))
+        u = np.linalg.solve(np.eye(b.N) - b.M(), b.gains * h)
+        r = np.linalg.solve(np.eye(a.N) - a.M(), a.gains * (t.F() @ u))
+        for (m, z), x in ((tu["L4"], u), (tu["L23"], r)):
+            assert np.allclose(m + (z * np.exp(-2j * s)).real, x, atol=1e-10)
+
+
+def test_untuned_L4_gives_untuned_L23():
+    t = small(gains="low", kappa4=None)
+    for k in ("L4", "ff", "L23"):
+        assert np.abs(t.tuning()[k][1]).max() < 1e-12
+
+
+def test_home_column_fraction_limits():
+    narrow = small(kappa4=(3.0, 2.0), sigmaF=0.05).home_column_fraction()
+    broad = build(n=16, L=16.0, nE=1, nI=1, nE4=1, nI4=1, kappa4=(3.0, 2.0), sigmaF=6.0).home_column_fraction()
+    assert narrow["same"].min() > 0.999 and narrow["coherence"].min() > 0.999
+    assert abs(broad["same"].mean() - 0.25) < 0.1 and broad["coherence"].mean() < 0.2
+
+
+def test_inherit_theta_follows_input_and_keeps_identity():
+    t = small(gains="high", kappa4=(3.0, 2.0), sigmaF=0.4)
+    th = t.inherit_theta()
+    z = t.tuning()["ff"][1][t.l23.is_E]
+    assert np.allclose(np.exp(2j * th[t.l23.is_E]), z / np.abs(z))
+    # influence still = one-layer sheet with the same theta (no feedback)
+    one = CellSheet(**SETS["CD (Fig. 4c)"], grid=t.l23.grid, rhoE=0.43, rhoI=1.88, nE=3, nI=2, seed=1)
+    one.theta = th
+    cols = np.arange(0, t.l23.NE, 5)
+    assert np.allclose(t.influence(cols)["L23"], one.influence(cols), atol=1e-12)
