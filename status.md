@@ -9,6 +9,7 @@ Theoretical predictions and model exploration only: no data fitting, no GLM (dec
 Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) done ahead of G0. Next: S3 (pin σE in µm: S6 shows it decides Q1), S6b (gain trajectories), then S7 (G1).
 
 ## Done
+- 2026-12-07: E6. Ensembles on the cell-level ring (`src/e6_ensembles_cell_ring.py`, `e6_plots.py`, `e6_nonlinear_check.py`, `notes/e6-ensembles-cell-ring-2026-12-07.md`): size × density × target similarity/coupling vs non-target influence by distance, similarity and coupling to the ensemble, low and high gain, scenarios A/B/C. Influence scales with n, dispersing by 8σE cuts the peak 2.5–3.7×, feature specificity (iso vs ortho) is 6× at high gain and 1.6× at low, only specific E→E coupling makes influence follow functional coupling, and nonlinear summation is sublinear (strong for input inside the gain).
 - 2026-12-07: T0 two-layer 2D cell network (`src/cell_sheet.py`, `src/two_layer.py`, tests, `src/t0_two_layer_noise.py`, `notes/t0-two-layer-2026-12-06.md`) with Ben's D1–D5, D10, D15 choices (L4 = L2/3 set, FF to E only, no feedback). Influence is independent of L4 (tested). L2/3 CD recurrence removes part of the smooth shared input (shared variance 18–51% at equal input) and turns it into centre–surround noise correlation (negative at ~2.5–4.5σE). Smooth shared input does not dissociate noise correlation from influence; that needs sparse or differently tuned FF (T1–T2).
 - 2026-12-05: Two-layer network plan (no code). `notes/two-layer-plan-2026-12-05.md`: L4 → L2/3 cell-level rate network, stages T0–T8, decisions D1–D14. Key identity: without L2/3 → L4 feedback and at fixed gains, influence is independent of L4; L4 sets tuning and shared-input noise correlation only, and reaches influence through gains (T5) or feedback (T8).
 - 2026-12-05: S4c (exploratory, ahead of G1, Ben's OK). Orientation-similarity blob connectivity (Gaussian × (1 + κ cos 2Δθ), column-normalised) on the map sheet; Fig. 4c weights, low/high gain. Similarity now matters as much as distance; its sign depends on I-output tuning: E-only tuning spares iso and suppresses ortho, E+I tuning gives feature-specific suppression of iso. `notes/s4c-blobs-2026-12-05.md`.
@@ -26,7 +27,8 @@ Phase 0 (literature and scoping), before gate G0; Phase 1 analytics (S4–S6) do
 ## Next sessions, in order
 - [x] T0 two-layer build. Done 2026-12-07 with all of Ben's choices.
 - [ ] T1: tuned L4 and orientation-specific FF (κF scan); needs D6, D7. Own thread per stage (Ben, 2026-12-07).
-- [ ] E6. Ensembles on the cell-level ring (co-located members vs non-members), contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
+- [x] E6. Done 2026-12-07.
+- [ ] E7. Contrast-tied gains (background b(c) in the power-law ring), I targets, random layouts; long-range ratio from anatomy (S3).
 - [x] S1. Import the published model code, Python 3.12 environment, reproduce Fig. 4 and 5, record parameters. Done 2026-12-04.
 - [x] S2. Verified bibliography, foundations and Q1 (`lit/`), including the Smith-lab papers used in S3. Done 2026-12-05.
 - [ ] S3. Plausible parameter ranges from Gordon Smith's papers (modular wavelength, correlation range, patch spacing, tuning); no lab data, no fitting. Start from `lit/parameter-candidates.md`: confirm each value against its figure/table; fill gaps (adult ferret map spacing, ferret patch spacing, Powell 2025 per-age wavelength); verify the Q2/Q3 references still listed as unverified.
