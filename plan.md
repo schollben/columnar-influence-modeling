@@ -30,7 +30,7 @@ Build 2D models of ferret V1 in three stages (analytic rate, nonlinear rate with
 | 6 Synthesis | 13–16 | Papers and experimental proposals | Paper A (theory, after G2), Paper B (spiking), code release |
 
 ## Two-layer track (added 2026-12-05)
-Cell-level L4 → L2/3 rate network to separate tuning (feedforward), functional coupling (shared L4 input, specific E–E) and influence (L2/3 recurrence and gains). Opto in L2/3 only. Long-range L2/3 connectivity (T7) is scanned over form, strength, extent and E→E vs E→I ratio, since none is known. Stages T0–T8, each adding one component; decision points D1–D15 for Ben. Full plan: `notes/two-layer-plan-2026-12-05.md`. Sits in Phase 2 (rate model with map); runs ahead of G1 as exploration, like E1–E5 and S4c.
+Cell-level L4 → L2/3 rate network to separate tuning (feedforward), functional coupling (shared L4 input, specific E–E) and influence (L2/3 recurrence and gains). Opto in L2/3 only. Long-range L2/3 connectivity (T7) is scanned over form, strength, extent and E→E vs E→I ratio, since none is known. Stages T0–T8, each adding one component; decision points D1–D15 for Ben. Each stage runs in its own thread (Ben, 2026-12-07). Full plan: `notes/two-layer-plan-2026-12-05.md`. Sits in Phase 2 (rate model with map); runs ahead of G1 as exploration, like E1–E5 and S4c.
 
 ## Decision gates
 | Gate | Month | Pass criteria | If it fails |

@@ -1,9 +1,8 @@
 """Two-layer (L4 -> L2/3) cell-level linear rate network on a 2D sheet (plan: notes/two-layer-plan-2026-12-05.md).
 
 Settled: cell-level (D2), 2D from T0 (D1), recurrent E-I L4 (D3), fixed gains until T5 (D10),
-optogenetic input in L2/3 only. Defaults follow the open recommendations until Ben chooses:
-no feedback (D4: wB = 0), L4 projects to L2/3 E and I with the same kernel (D5), weak non-ISN
-untuned L4 (D15).
+optogenetic input in L2/3 only. No feedback until T8 (D4, Ben 2026-12-07: wB = 0). L4 projects to L2/3 E only (D5, Ben 2026-12-07; wFI = 0).
+L4 recurrent weights and gains = the L2/3 set in use (D15, Ben 2026-12-07); L4 untuned at T0.
 
 Both layers are CellSheets on the same Grid (same orientation map). Full linear system, states
 (r23, r4), gains G = diag(G23, G4):
@@ -31,7 +30,7 @@ import scipy.linalg as sl
 
 from cell_sheet import CellSheet, Grid, gauss2
 
-L4_DEFAULT = dict(wEE=0.5, wEI=1.0, wIE=1.0, wII=1.0)    # weak, non-ISN (rho_E wEE < 1); D15 option (b)
+L4_WEAK = dict(wEE=0.5, wEI=1.0, wIE=1.0, wII=1.0)    # weak non-ISN comparison (D15 option b, not chosen)
 
 
 @dataclass
@@ -39,7 +38,7 @@ class TwoLayer:
     l23: CellSheet
     l4: CellSheet
     wFE: float = 1.0          # L4 E -> L2/3 E
-    wFI: float = 1.0          # L4 E -> L2/3 I (D5: same kernel; 0 = E only)
+    wFI: float = 0.0          # L4 E -> L2/3 I (D5, Ben: E only, so 0; > 0 = feedforward inhibition)
     sigmaF: float = 1.0       # sigma_E units
     kappaF: float | np.ndarray = 0.0   # FF orientation specificity (D7), per presynaptic L4 cell
     wB: float = 0.0           # feedback L2/3 E -> L4 E and I (D4)
@@ -146,11 +145,15 @@ class TwoLayer:
 
 
 def build(set_name="CD (Fig. 4c)", gains="high", n=30, L=12.0, nE=8, nI=2, nE4=6, nI4=2,
-          l4=L4_DEFAULT, rho4=(1.0, 1.0), kappa4=None, seed=0, **kw) -> TwoLayer:
+          l4="same", rho4="same", kappa4=None, seed=0, **kw) -> TwoLayer:
     """Convenience constructor with the plan's defaults (T0)."""
     from cell_sheet import GAINS, SETS
     grid = Grid(L=L, n=n, seed=seed)
     rE, rI = GAINS[gains] if isinstance(gains, str) else gains
+    if isinstance(l4, str) and l4 == "same":           # D15: L4 weights = L2/3 set
+        l4 = SETS[set_name]
+    if isinstance(rho4, str) and rho4 == "same":       # and L4 gains = L2/3 gains
+        rho4 = (rE, rI)
     a = CellSheet(**SETS[set_name], grid=grid, rhoE=rE, rhoI=rI, nE=nE, nI=nI, seed=seed + 1)
     b = CellSheet(**l4, grid=grid, rhoE=rho4[0], rhoI=rho4[1], nE=nE4, nI=nI4,
                   kappa_ab=kappa4, seed=seed + 2)

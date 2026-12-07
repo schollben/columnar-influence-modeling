@@ -4,12 +4,12 @@ Question: with L4 supplying shared noisy input, how do L2/3 noise correlations d
 and orientation similarity, and how do they relate to influence (which L4 cannot change without
 feedback at fixed gains)?
 
-Settings (plan defaults; D4, D5, D15 still open, recommended options used):
+Settings (D4 no feedback, D5 FF to E only, D15 L4 = L2/3 set: all Ben, 2026-12-07):
 - Grid 12 sigma_E periodic, 30 x 30 sites (dx 0.4), orientation map period 3.5 sigma_E.
 - L2/3: 8 E + 2 I cells per site, kappa ~ Beta(3, 2) per cell (E and I outputs), CD (Fig. 4c) and
   ISN+CD sets at Fig. 4i low and high gains.
-- L4: 6 E + 2 I per site, weak non-ISN recurrence (wEE 0.5, wEI = wIE 1, wII 1, rho = 1), untuned.
-- F: L4 E -> L2/3 E and I, Gaussian sigma_F = sigma_E, wFE = wFI = 1, untuned (kappaF 0). No feedback.
+- L4: 6 E + 2 I per site, recurrent weights and gains = the L2/3 set (D15, Ben 2026-12-07), untuned.
+- F: L4 E -> L2/3 E only (D5, Ben 2026-12-07), Gaussian sigma_F = sigma_E, wFE = 1, untuned (kappaF 0). No feedback.
 - Noise: private white noise inside the gains, sig23 = 1 per L2/3 cell. L4 noise sig4 is set by q, the
   ratio of shared (L4) to private input variance at an L2/3 cell before L2/3 recurrence:
   q = mean_i (F C4 F^T)_ii / sig23^2. (With sig4 = sig23 per cell, dense F averages over ~100 L4 cells
@@ -147,7 +147,7 @@ def main():
         a2.axhline(0, color="0.7", lw=0.5)
         a2.set_xlabel("distance (σE)"); a2.set_ylabel("influence E→E (rate inj., per cell)")
     ax[0, 0].legend(fontsize=8); ax[1, 0].legend(fontsize=7); ax[2, 0].legend(fontsize=8)
-    fig.suptitle("T0: two-layer 2D cell network. L4 untuned, weak recurrent E–I; FF to L2/3 E and I; "
+    fig.suptitle("T0: two-layer 2D cell network. L4 untuned, recurrent E–I = L2/3 set; FF to L2/3 E only; "
                  "L2/3 tuned (κ~Beta(3,2)); no feedback; q = shared/private input variance. Influence is identical to one-layer.", fontsize=10)
     fig.savefig(FIG / "t0_two_layer_noise.png", dpi=130)
 
