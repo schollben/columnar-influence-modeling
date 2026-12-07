@@ -47,6 +47,7 @@
 | 2026-12-07 | Two-layer D15: L4 recurrent weights and gains = the L2/3 set in use (CD 4c or ISN+CD, same gain pair); L4 untuned at T0 | Ben (decision card) |
 | 2026-12-07 | Each simulation stage (two-layer T1 onward) runs in its own thread | Ben |
 | 2026-12-07 | Two-layer D6/D7: L2/3 tuning is inherited from tuned L4 via the map; L4 → L2/3 is a spatial Gaussian with no orientation term (κF = 0); σ_ff chosen so input spans several columns but is home-dominated; L2/3 E θ = preferred orientation of FF input | Ben. T1 scans σ_ff 0.2–2σE: home-dominated for ≲ 0.5σE; 0.5–0.75σE suggested working range, pending Ben |
+| 2026-12-07 | E6 ensembles: n ∈ 1–32, window D ∈ 0–8σE, similar (±15°) vs any θ, assembly vs any targets; non-targets described by distance to ensemble, cos 2Δθ to the mean θ of the targets, and mean noise correlation with the targets | Ben: show size, density, similarity, distance and coupling together at low and high gain |
 
 ## Published parameters (1D ring, from the code)
 All sets: N = 100 E + 100 I on a periodic ring, σE = 10 units, σI/σE = 1.5 (σIE = σE; σEI = σII = 1.5σE), kernels normalised to integral w_KL, wII = 2.5.
